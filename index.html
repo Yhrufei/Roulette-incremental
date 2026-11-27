@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Roulette Incremental V0.1.105</title>
+<title>Roulette Incremental V0.1.108</title>
 <style>
 :root{
   --bg:#f6f7f9; --panel:#ffffff; --panel2:#eef1f4; --text:#222; --muted:#707780;
@@ -217,7 +217,7 @@ details summary{cursor:pointer;font-weight:700}
 <body>
 <header>
   <div class="top">
-    <div class="logo">Roulette Incremental <span class="small">V0.1.103</span></div>
+    <div class="logo">Roulette Incremental <span class="small">V0.1.108</span></div>
     <div id="stats"></div>
   </div>
 </header>
@@ -282,13 +282,13 @@ function runAfterUnpaused(callback){if(gameClockPaused){setTimeout(()=>runAfterU
 
 
 /*
- * Roulette Incremental V0.1.103
+ * Roulette Incremental V0.1.108
  *
  * このスクリプトは「ゲーム状態」「計算」「画面表示」「入力処理」を分離してあります。
  * 主要処理には目的と処理内容をコメントで残しているため、後から手直しするときは同じ区画を探してください。
  */
 
-const VERSION = "V0.1.105";
+const VERSION = "V0.1.108";
 
 // 【目的】レアリティごとの色、ショップ出現比、通常のPt/Exp基礎獲得量をまとめて管理します。
 // 【処理】スライスのレアリティを参照すると、同じ場所から表示色・抽選比・基礎倍率を取得できます。
@@ -380,12 +380,12 @@ const prestigeUpgrades=[
 // 【目的】Lkで購入する自動化アップグレードの定義をまとめます。
 // 【処理】4項目すべてLv上限なしで、現在レベルから次レベルの効果とコストを計算します。
 const lkUpgradeDefs=[
- {id:"ascensionInitialPt",name:"アセンション初期ポイント",cost:l=>2*Math.pow(l+1,1.5),costUnits:l=>fixedCostPower15(2,l),effect:l=>l?`アセンション時のPtを指数${fmt(.5-.5*Math.pow(.9,l))}で引き継ぐ（リセット前Ptを上限）`:`アセンション時のPtは0`,next:l=>`次レベル: 指数${fmt(.5-.5*Math.pow(.9,l+1))}で引き継ぐ（リセット前Ptを上限）`},
- {id:"prestigeInitialLevel",seriesGrowth:1.3,name:"プレステージ初期レベル",cost:l=>5*Math.pow(1.3,l),costUnits:l=>fixedCostPower(5,1.3,l),effect:l=>l?`プレステージ時にLvを最大${l*3}まで維持`:`プレステージ時のLvは1から開始`,next:l=>`次レベルでは最大${(l+1)*3}まで維持`},
- {id:"baseAuto",name:"基礎能力自動強化",cost:l=>5*Math.pow(l+2,2)+5,costUnits:l=>fixedCostPolynomial(l,x=>gameDecimal(gameDecimal(gameDecimal(gameDecimal("5")).times((gameDecimal(x).plus(gameDecimal("2"))))).times((gameDecimal(x).plus(gameDecimal("2"))))).plus(gameDecimal("5"))),effect:l=>l>0?`5秒ごとに${fmt(500*Math.pow(4,l))} Pt以下の基礎能力を自動強化`:`基礎能力は自動強化されない`,next:l=>`次レベル: ${fmt(500*Math.pow(4,l+1))} Pt以下まで自動強化`},
- {id:"sliceAuto",name:"スライス自動強化",cost:l=>5*Math.pow(l+2,2)+5,costUnits:l=>fixedCostPolynomial(l,x=>gameDecimal(gameDecimal(gameDecimal(gameDecimal("5")).times((gameDecimal(x).plus(gameDecimal("2"))))).times((gameDecimal(x).plus(gameDecimal("2"))))).plus(gameDecimal("5"))),effect:l=>l>0?`5秒ごとに${fmt(500*Math.pow(4,l))} Pt以下のスライスを自動強化`:`スライスは自動強化されない`,next:l=>`次レベル: ${fmt(500*Math.pow(4,l+1))} Pt以下まで自動強化`},
- {id:"prestigeAuto",seriesGrowth:3,name:"プレステージ自動強化",cost:l=>2.5e6*Math.pow(3,l),costUnits:l=>fixedCostPower(2.5e6,3,l),effect:l=>l>0?`PsPコストが${fmt(100*Math.pow(5,l))}以下のアップグレードを自動強化（所持PsPはコストの10倍必要）`:`プレステージ自動強化は無効`,next:l=>`次レベル: ${fmt(100*Math.pow(5,l+1))} PsP以下まで自動強化`,treeReq:"15"},
- {id:"sliceAutoBuy",seriesGrowth:4,name:"スライス自動購入",cost:l=>5e6*Math.pow(4,l),costUnits:l=>fixedCostPower(5e6,4,l),effect:l=>l>0?`価格が${fmt(500*Math.pow(4,l))} Pt以下のスライスを自動購入（所持Ptはコストの10倍必要）`:`スライス自動購入は無効`,next:l=>`次レベル: ${fmt(500*Math.pow(4,l+1))} Pt以下まで自動購入`,treeReq:"15"}
+ {id:"ascensionInitialPt",name:"アセンション初期ポイント",cost:l=>gameDecimal(2).times(gameDecimal(l).plus(1).pow(1.5)),costUnits:l=>decimalToFixedUnits(gameDecimal(2).times(gameDecimal(l).plus(1).pow(1.5))),effect:l=>l?`アセンション時のPtを指数${fmt(gameDecimal(.5).minus(gameDecimal(.5).times(gamePow(.9,l))))}で引き継ぐ（リセット前Ptを上限）`:`アセンション時のPtは0`,next:l=>`次レベル: 指数${fmt(gameDecimal(.5).minus(gameDecimal(.5).times(gamePow(.9,gameDecimal(l).plus(1)))))}で引き継ぐ（リセット前Ptを上限）`},
+ {id:"prestigeInitialLevel",seriesGrowth:1.3,name:"プレステージ初期レベル",cost:l=>gameDecimal(5).times(gamePow(1.3,l)),costUnits:l=>fixedCostPower(5,1.3,l),effect:l=>l?`プレステージ時にLvを最大${fmt(gameDecimal(l).times(3))}まで維持`:`プレステージ時のLvは1から開始`,next:l=>`次レベルでは最大${fmt(gameDecimal(l).plus(1).times(3))}まで維持`},
+ {id:"baseAuto",name:"基礎能力自動強化",cost:l=>gameDecimal(5).times(gameDecimal(l).plus(2).pow(2)).plus(5),costUnits:l=>fixedCostPolynomial(l,x=>gameDecimal(5).times(gameDecimal(x).plus(2).pow(2)).plus(5)),effect:l=>l>0?`5秒ごとに${fmt(gameDecimal(500).times(gamePow(4,l)))} Pt以下の基礎能力を自動強化`:`基礎能力は自動強化されない`,next:l=>`次レベル: ${fmt(gameDecimal(500).times(gamePow(4,gameDecimal(l).plus(1))))} Pt以下まで自動強化`},
+ {id:"sliceAuto",name:"スライス自動強化",cost:l=>gameDecimal(5).times(gameDecimal(l).plus(2).pow(2)).plus(5),costUnits:l=>fixedCostPolynomial(l,x=>gameDecimal(5).times(gameDecimal(x).plus(2).pow(2)).plus(5)),effect:l=>l>0?`5秒ごとに${fmt(gameDecimal(500).times(gamePow(4,l)))} Pt以下のスライスを自動強化`:`スライスは自動強化されない`,next:l=>`次レベル: ${fmt(gameDecimal(500).times(gamePow(4,gameDecimal(l).plus(1))))} Pt以下まで自動強化`},
+ {id:"prestigeAuto",seriesGrowth:3,name:"プレステージ自動強化",cost:l=>gameDecimal(2500000).times(gamePow(3,l)),costUnits:l=>fixedCostPower(2500000,3,l),effect:l=>l>0?`PsPコストが${fmt(gameDecimal(100).times(gamePow(5,l)))}以下のアップグレードを自動強化（所持PsPはコストの10倍必要）`:`プレステージ自動強化は無効`,next:l=>`次レベル: ${fmt(gameDecimal(100).times(gamePow(5,gameDecimal(l).plus(1))))} PsP以下まで自動強化`,treeReq:"15"},
+ {id:"sliceAutoBuy",seriesGrowth:4,name:"スライス自動購入",cost:l=>gameDecimal(5000000).times(gamePow(4,l)),costUnits:l=>fixedCostPower(5000000,4,l),effect:l=>l>0?`価格が${fmt(gameDecimal(500).times(gamePow(4,l)))} Pt以下のスライスを自動購入（所持Ptはコストの10倍必要）`:`スライス自動購入は無効`,next:l=>`次レベル: ${fmt(gameDecimal(500).times(gamePow(4,gameDecimal(l).plus(1))))} Pt以下まで自動購入`,treeReq:"15"}
 ];
 
 // 【目的】アセンションツリーをID・前提・座標・絵文字込みで管理します。
@@ -435,18 +435,23 @@ const tree={
 
 // 【目的】チャレンジをレイヤー別に管理します。
 // 【処理】解放条件、ハンデ、ゴール、報酬を同じ定義から一覧・開始・達成判定に利用します。
+// 【目的】指定されたチャレンジ報酬を、初期値1の等比数列へ変更します。
+// 【処理】公比は従来の加算幅に1を足した値とし、表示・実際の獲得倍率で同じ定義を使用します。
+const CHALLENGE_BONUS_GROWTH=Object.freeze({1:2,2:2,3:2.5,4:2,5:2,101:3,103:3,105:1.5});
+function challengeBonusAtLevel(id,level){return gamePow(CHALLENGE_BONUS_GROWTH[id]??1,Math.max(0,Math.floor(Number(level)||0)))}
+function challengeBonusMultiplier(id){return challengeBonusAtLevel(id,challengeCompletedLevels(id))}
 const challenges=[
- {id:1,layer:"prestige",name:"過酷な試練",req:()=>state.everRank>=4,handicap:l=>`獲得Pt^${challengeExponent(.75-.05*l)} / LvによるPt倍率無効`,goal:l=>`Lv ${fmtFullCount(20+10*l)}`,bonus:l=>`獲得Pt ×${fmt(1+l)}`},
- {id:2,layer:"prestige",name:"茨の道",req:()=>state.everRank>=4,handicap:l=>`獲得Exp^${challengeExponent(.75-.05*l)} / 基礎能力強化のExp獲得効率が無効`,goal:l=>`${fmt(Math.pow(10,4+2*l))} Pt`,bonus:l=>`獲得Exp ×${fmt(1+l)}`},
- {id:3,layer:"prestige",name:"鈍足",req:()=>state.everRank>=6,handicap:l=>`最大所持スピン数×0.2（最小1） / スピンクールタイムが${fmt(4+l)}倍長く`,goal:l=>`Lv ${fmtFullCount(35+15*l)} + ${fmt(Math.pow(10,6+3*l))} Pt`,bonus:l=>`Pt/Exp ×${fmt(1+1.5*l)}`},
- {id:4,layer:"prestige",name:"呪われたルーレット",req:()=>state.everRank>=15,handicap:()=>`スライスレベルを上げられない`,goal:l=>`Rank ${fmtFullCount(5+3*l)}`,bonus:l=>`獲得PsP ×${fmt(1+l)}`},
- {id:5,layer:"prestige",name:"スピード狂",req:()=>state.everRank>=30,handicap:()=>`180秒以内にクリア / リボーン不可`,goal:l=>`Lv ${fmtFullCount(250+50*l)}`,bonus:l=>`Ticket ×${fmt(1+l)}`},
+ {id:1,layer:"prestige",name:"過酷な試練",req:()=>state.everRank>=4,handicap:l=>`獲得Pt^${challengeExponent(.75-.05*l)} / LvによるPt倍率無効`,goal:l=>`Lv ${fmtFullCount(20+10*l)}`,bonus:l=>`獲得Pt ×${fmt(challengeBonusAtLevel(1,l))}`},
+ {id:2,layer:"prestige",name:"茨の道",req:()=>state.everRank>=4,handicap:l=>`獲得Exp^${challengeExponent(.75-.05*l)} / 基礎能力強化のExp獲得効率が無効`,goal:l=>`${fmt(Math.pow(10,4+2*l))} Pt`,bonus:l=>`獲得Exp ×${fmt(challengeBonusAtLevel(2,l))}`},
+ {id:3,layer:"prestige",name:"鈍足",req:()=>state.everRank>=6,handicap:l=>`最大所持スピン数×0.2（最小1） / スピンクールタイムが${fmt(4+l)}倍長く`,goal:l=>`Lv ${fmtFullCount(35+15*l)} + ${fmt(Math.pow(10,6+3*l))} Pt`,bonus:l=>`Pt/Exp ×${fmt(challengeBonusAtLevel(3,l))}`},
+ {id:4,layer:"prestige",name:"呪われたルーレット",req:()=>state.everRank>=15,handicap:()=>`スライスレベルを上げられない`,goal:l=>`Rank ${fmtFullCount(5+3*l)}`,bonus:l=>`獲得PsP ×${fmt(challengeBonusAtLevel(4,l))}`},
+ {id:5,layer:"prestige",name:"スピード狂",req:()=>state.everRank>=30,handicap:()=>`180秒以内にクリア / リボーン不可`,goal:l=>`Lv ${fmtFullCount(250+50*l)}`,bonus:l=>`Ticket ×${fmt(challengeBonusAtLevel(5,l))}`},
  {id:6,layer:"prestige",name:"ハードキャップ",req:()=>!!state.challengeUnlocks?.[6]||(hasTree("14-1")&&state.rank>=50),handicap:()=>`ショップ利用不可 / スライス強化不可 / リボーン不可 / 30秒以内`,goal:l=>`Lv ${fmtFullCount(250+50*l)}`,bonus:l=>`ショップ強化コスト ×${fmt(Math.pow(.8,l))}`},
- {id:101,layer:"ascension",name:"衰弱",req:()=>hasTree("8-1"),handicap:l=>`獲得Pt^${challengeExponent(.85-.05*l)} / 獲得Exp^${challengeExponent(.85-.05*l)} / PsP^${challengeExponent(.8-.05*l)}`,goal:l=>`${fmt(5e3*Math.pow(20,l-1))} PsP`,bonus:l=>`獲得PsP ×${fmt(1+2*l)}`},
+ {id:101,layer:"ascension",name:"衰弱",req:()=>hasTree("8-1"),handicap:l=>`獲得Pt^${challengeExponent(.85-.05*l)} / 獲得Exp^${challengeExponent(.85-.05*l)} / PsP^${challengeExponent(.8-.05*l)}`,goal:l=>`${fmt(5e3*Math.pow(20,l-1))} PsP`,bonus:l=>`獲得PsP ×${fmt(challengeBonusAtLevel(101,l))}`},
  {id:102,layer:"ascension",name:"無の世界",req:()=>hasTree("10-3"),handicap:()=>`スライスレベル・基礎能力を上げられない`,goal:l=>`Rank ${fmtFullCount(25+5*l)}`,bonus:l=>`クールタイム -${fmt(25+5*l)}%`},
- {id:103,layer:"ascension",name:"効率の再思考",req:()=>hasTree("11-2"),handicap:l=>`${fmt(55-5*l)}スピンまで / プレステージ不可 / 自動スピン停止`,goal:l=>`${fmt(Math.pow(10,12+3*l))} Pt`,bonus:l=>`獲得Lk ×${fmt(1+2*l)}`},
+ {id:103,layer:"ascension",name:"効率の再思考",req:()=>hasTree("11-2"),handicap:l=>`${fmt(55-5*l)}スピンまで / プレステージ不可 / 自動スピン停止`,goal:l=>`${fmt(Math.pow(10,12+3*l))} Pt`,bonus:l=>`獲得Lk ×${fmt(challengeBonusAtLevel(103,l))}`},
  {id:104,layer:"ascension",name:"時間膨張",req:()=>hasTree("13-2")||!!state.challengeUnlocks?.[104],handicap:l=>`Pt・Exp獲得量を(1+0.1×${l})^(経過秒数+30)で除算 / まとめてリボーン不可`,goal:()=>`Rank 20`,bonus:l=>`DS ×${fmt(1+l)}`},
- {id:105,layer:"ascension",name:"次元の収縮",req:()=>hasTree("16-2"),handicap:()=>`リボーン・プレステージ不可`,goal:l=>`${fmt(Math.pow(10,24+6*l))} Pt`,bonus:l=>`Pt/Exp/PsP ×${fmt(1+.5*l)}`},
+ {id:105,layer:"ascension",name:"次元の収縮",req:()=>hasTree("16-2"),handicap:()=>`リボーン・プレステージ不可`,goal:l=>`${fmt(Math.pow(10,24+6*l))} Pt`,bonus:l=>`Pt/Exp/PsP ×${fmt(challengeBonusAtLevel(105,l))}`},
  {id:106,layer:"ascension",name:"アルティメット",req:()=>hasTree("17-2"),handicap:l=>`Pt・Expの獲得量を${challengeExponent(.12-.02*l)}乗`,goal:l=>`${fmt(Math.pow(10,2+l))} Pt + Lv ${fmtFullCount(10+5*l)}`,bonus:l=>`Tokenボーナス +${fmt(3*l)}`}
 ];
 // 【目的】チャレンジのレベル別の係数を読みやすく表示します。
@@ -1430,19 +1435,19 @@ function basePtMultiplier(){
   let m=gameDecimal(1).plus(gameDecimal(state.baseUpgrades.ptGain||0).times(gameDecimal("0.1"))).times(prestigeUpgradeMultiplier(Number(state.prestigeUpgrades.ptPrestige)||0));
   if(effectiveRank()>=2)m=m.times(rank2BonusMultiplier());
   m=m.times(levelPtMult()).times(rankMult()).times(prestigePtMult()).times(treePtMult()).times(dimensionPtExpMultiplier()).times(essenceUpgradeMultiplier("pt"));
-  if(hasTree("14-1"))m=m.times(gameDecimal(1).plus(gameDecimal(.2).times(Math.max(effectiveRank()-44,0))));if(hasTree("16-3"))m=m.times(4);m=m.times(1+.5*challengeCompletedLevels(105));
+  if(hasTree("14-1"))m=m.times(gameDecimal(1).plus(gameDecimal(.2).times(Math.max(effectiveRank()-44,0))));if(hasTree("16-3"))m=m.times(4);m=m.times(challengeBonusMultiplier(105));
   return m.times(achievementMultiplier("points")).times(achievementMultiplier("spins")).times(achievementMultiplier("challenges"));
 }
 function baseExpMultiplier(){
   let m=gameDecimal(1).plus(gameDecimal(isChallenge(2)?0:(state.baseUpgrades.expGain||0)).times(gameDecimal("0.1")));
   m=m.times(prestigeUpgradeMultiplier(Number(state.prestigeUpgrades.expPrestige)||0)).times(rankMult()).times(treeExpMult()).times(dimensionPtExpMultiplier());
   if(effectiveRank()>=1)m=m.times(3);m=m.times(gameDecimal(1).plus(gameDecimal(Math.max((effectiveRank()-4)*.2,0))));if(hasTree("14-1"))m=m.times(gameDecimal(1).plus(gameDecimal(Math.max(state.lv-599,0)).times(.05)));
-  m=m.times(essenceUpgradeMultiplier("exp")).times(1+.5*challengeCompletedLevels(105));
+  m=m.times(essenceUpgradeMultiplier("exp")).times(challengeBonusMultiplier(105));
   return m.times(achievementMultiplier("experience")).times(achievementMultiplier("rank")).times(achievementMultiplier("tokens")).times(achievementMultiplier("challenges"));
 }
 function pspMultiplier(){
   let m=dimensionPspMultiplier().times(essenceUpgradeMultiplier("psp"));if(effectiveRank()>=8)m=m.times(gameDecimal(1).plus(gameDecimal(Math.max(0,effectiveRank()-7)).times(.2)));
-  const p4=challengeCompletedLevels(4),a1=challengeCompletedLevels(101);if(p4>0)m=m.times(1+p4);if(a1>0)m=m.times(1+2*a1);m=m.times(1+.5*challengeCompletedLevels(105));
+  const p4=challengeCompletedLevels(4),a1=challengeCompletedLevels(101);if(p4>0)m=m.times(challengeBonusMultiplier(4));if(a1>0)m=m.times(challengeBonusMultiplier(101));m=m.times(challengeBonusMultiplier(105));
   return m.times(achievementMultiplier("prestigePoints")).times(achievementMultiplier("prestigeCount"));
 }
 function prestigePspGainDecimal(){
@@ -1453,8 +1458,8 @@ function prestigePspGainDecimal(){
 }
 function prestigePspGainUnits(){return decimalToFixedUnits(prestigePspGainDecimal())}
 function prestigePspGain(){return prestigePspGainDecimal().toNumber()}
-function ticketMultiplier(){let m=gameProduct(hasTree("10-1")?2:1,hasTree("17-1")?3:1,dimensionTicketMultiplier(),essenceUpgradeMultiplier("ticket",.25));m=m.times(1+.05*(Number(state.prestigeUpgrades.ticketGain)||0));const p5=challengeCompletedLevels(5);if(p5>0)m=m.times(1+p5);return m.times(achievementMultiplier("tickets"))}
-function lkMultiplier(){let m=gameProduct(effectiveRank()>=25?1+.1*(effectiveRank()-24):1,dimensionLkMultiplier(),essenceUpgradeMultiplier("lk",.25),achievementMultiplier("luck"));m=m.times(1+.05*(Number(state.baseUpgrades.lkGain)||0));return m.times(1+2*challengeCompletedLevels(103))}
+function ticketMultiplier(){let m=gameProduct(hasTree("10-1")?2:1,hasTree("17-1")?3:1,dimensionTicketMultiplier(),essenceUpgradeMultiplier("ticket",.25));m=m.times(1+.05*(Number(state.prestigeUpgrades.ticketGain)||0));const p5=challengeCompletedLevels(5);if(p5>0)m=m.times(challengeBonusMultiplier(5));return m.times(achievementMultiplier("tickets"))}
+function lkMultiplier(){let m=gameProduct(effectiveRank()>=25?1+.1*(effectiveRank()-24):1,dimensionLkMultiplier(),essenceUpgradeMultiplier("lk",.25),achievementMultiplier("luck"));m=m.times(1+.05*(Number(state.baseUpgrades.lkGain)||0));return m.times(challengeBonusMultiplier(103))}
 function elapsed(layer){return state.playClockStarted?Math.max(0,gameNow()-Number(state.period[layer]?.start||gameNow())):0}
 function hasTree(id){return !!state.tree[String(id)]}
 function isChallenge(id){return !!getActiveChallenge(id)}
@@ -1686,7 +1691,7 @@ function addPtRaw(raw){
   if(isChallenge(101))gain=gain.pow(.85-.05*activeChallengeLevel(101));
   if(isChallenge(104)){const seconds=Math.floor(Math.max(0,gameNow()-challengeStartedAtFor(104))/1000)+30;gain=gain.div(gamePow(1+.1*activeChallengeLevel(104),seconds));}
   if(isChallenge(106))gain=gain.pow(.12-.02*activeChallengeLevel(106));
-  gain=gain.times(1+challengeCompletedLevels(1)).times(1+1.5*challengeCompletedLevels(3)).max(0);
+  gain=gain.times(challengeBonusMultiplier(1)).times(challengeBonusMultiplier(3)).max(0);
   if(gain.lte(0))return 0;
   addOwnerDecimal(state,"pt",gain);addOwnerDecimal(state.stats,"totalPt",gain);
   const current=resourceDecimal("pt");
@@ -1707,7 +1712,7 @@ function addExpRaw(raw){
   if(isChallenge(101))gain=gain.pow(.85-.05*activeChallengeLevel(101));
   if(isChallenge(104)){const seconds=Math.floor(Math.max(0,gameNow()-challengeStartedAtFor(104))/1000)+30;gain=gain.div(gamePow(1+.1*activeChallengeLevel(104),seconds));}
   if(isChallenge(106))gain=gain.pow(.12-.02*activeChallengeLevel(106));
-  gain=gain.times(1+challengeCompletedLevels(2)).times(1+1.5*challengeCompletedLevels(3)).max(0);
+  gain=gain.times(challengeBonusMultiplier(2)).times(challengeBonusMultiplier(3)).max(0);
   if(gain.lte(0))return 0;
   // 【目的】前回リボーン後にExpが何回加算されたかをシミュレーションの編成判断に使います。
   // 【処理】正のExp獲得イベントごとに1回だけ数え、複数Lv上昇や獲得量の大きさでは増やしません。
@@ -1860,7 +1865,7 @@ function displayedPtGain(raw){
   if(isChallenge(101))gain=gain.pow(.85-.05*activeChallengeLevel(101));
   if(isChallenge(104)){const seconds=Math.floor(Math.max(0,gameNow()-challengeStartedAtFor(104))/1000)+30;gain=gain.div(gamePow(1+.1*activeChallengeLevel(104),seconds));}
   if(isChallenge(106))gain=gain.pow(.12-.02*activeChallengeLevel(106));
-  gain=gain.times(1+challengeCompletedLevels(1)).times(1+1.5*challengeCompletedLevels(3));
+  gain=gain.times(challengeBonusMultiplier(1)).times(challengeBonusMultiplier(3));
   return gain.max(0);
 }
 function displayedExpGain(raw){
@@ -1869,18 +1874,29 @@ function displayedExpGain(raw){
   if(isChallenge(101))gain=gain.pow(.85-.05*activeChallengeLevel(101));
   if(isChallenge(104)){const seconds=Math.floor(Math.max(0,gameNow()-challengeStartedAtFor(104))/1000)+30;gain=gain.div(gamePow(1+.1*activeChallengeLevel(104),seconds));}
   if(isChallenge(106))gain=gain.pow(.12-.02*activeChallengeLevel(106));
-  gain=gain.times(1+challengeCompletedLevels(2)).times(1+1.5*challengeCompletedLevels(3));
+  gain=gain.times(challengeBonusMultiplier(2)).times(challengeBonusMultiplier(3));
   return gain.max(0);
 }
+function fmtNonZeroEffectAmount(value){const d=gameDecimal(value).max(0),text=fmt(d);return d.gt(0)&&text==="0"?d.toString():text}
 function displayedNextPspGain(raw){
-  const multiplier=pspMultiplier(),before=resourceDecimal("nextPsp"),beforePre=resourceDecimal("nextPspPreMult").min(before),gain=gameDecimal(raw).max(0).times(multiplier);
-  const convert=(total,preMult)=>{let value=total.minus(preMult).max(0).times(multiplier).plus(preMult.max(0));if(isChallenge(101))value=value.pow(.8-.05*activeChallengeLevel(101));return value.max(0)};
-  return convert(before.plus(gain),beforePre.plus(gain)).minus(convert(before,beforePre)).max(0);
+  // 【目的】PsP系スライスの効果プレビューが、巨大なNextPsP残高との差分計算や表示丸めで0になる問題を防ぎます。
+  // 【処理】通常時は実際に加算されるDecimal量を直接返し、A-1中だけ累乗後の増分を桁落ちしにくい微分近似で求めます。
+  const multiplier=pspMultiplier(),gain=gameDecimal(raw).max(0).times(multiplier);
+  if(gain.lte(0)||!isChallenge(101))return gain.max(0);
+  const before=resourceDecimal("nextPsp"),beforePre=resourceDecimal("nextPspPreMult").min(before);
+  const baseBefore=before.minus(beforePre).max(0).times(multiplier).plus(beforePre.max(0));
+  const exponent=.8-.05*activeChallengeLevel(101);
+  if(baseBefore.lte(0))return gain.pow(exponent).max(0);
+  const ratio=gain.div(baseBefore),basePower=baseBefore.pow(exponent);
+  // 【目的】加算量が残高より極端に小さいときも正の効果量を表示します。
+  // 【処理】(B+g)^e-B^e を、g/Bが十分小さい領域では e×B^(e-1)×g の一次近似に置き換えます。
+  if(ratio.lt("1e-8"))return basePower.times(exponent).times(ratio).max(0);
+  return basePower.times(gameDecimal(1).plus(ratio).pow(exponent).minus(1)).max(0);
 }
 function sliceSpecific(id,lv,targetLv=lv+1){
   const s=SLICES[id];if(!s)return "";
   const target=Math.max(lv,Math.floor(Number(targetLv)||lv+1));
-  const factor=sliceYield(id,lv),next=sliceYield(id,target),pt=(x)=>displayedPtGain(x),exp=(x)=>displayedExpGain(x),psp=(x)=>`NextPsP +${fmt(gameDecimal(x).times(pspMultiplier()))}（PsP倍率込み・プレステージ時 +${fmt(displayedNextPspGain(x))} PsP相当）`;
+  const factor=sliceYield(id,lv),next=sliceYield(id,target),pt=(x)=>displayedPtGain(x),exp=(x)=>displayedExpGain(x),psp=(x)=>`${resourceIconHtml("psp","PsP",18)} +${fmtNonZeroEffectAmount(displayedNextPspGain(x))}`;
   switch(s.type){
     case"ptSmall":return `Pt +${fmt(pt(factor))} → 次レベル +${fmt(pt(next))}`;
     case"expSmall":return `Exp +${fmt(exp(factor))} → 次レベル +${fmt(exp(next))}`;
@@ -1900,7 +1916,7 @@ function sliceSpecific(id,lv,targetLv=lv+1){
     case"quickExp":return `Exp +${fmt(exp(factor))}、残りクールタイム -50% → 次レベル Exp +${fmt(exp(next))}`;
     case"dupe":return `直前のスライスを2回発動（現在: ${state.previousSlice&&SLICES[state.previousSlice]?SLICES[state.previousSlice].name:"なし"}）`;
     case"levelUp":return `現在のPt以下の強化コストの装備スライスを無料で1レベル強化`;
-    case"prestigePoint":{const v=gameDecimal(7).times(gamePow(PSP_SLICE_EFFECT_BASE,lv-1)),nextV=gameDecimal(7).times(gamePow(PSP_SLICE_EFFECT_BASE,target-1));return `NextPsPの10%をPsPに変換（最大${fmt(v)} PsP、PsP倍率込み） → 次レベル上限 ${fmt(nextV)} PsP`}
+    case"prestigePoint":{const cap=gameMin(fixedCostPower(7,PSP_SLICE_EFFECT_BASE,lv-1),multiplyFixedUnits(getResourceUnits("nextPsp"),gameDecimal(.1).times(pspMultiplier()))),nextCap=gameMin(fixedCostPower(7,PSP_SLICE_EFFECT_BASE,target-1),multiplyFixedUnits(getResourceUnits("nextPsp"),gameDecimal(.1).times(pspMultiplier())));return `${resourceIconHtml("psp","PsP",18)} +${fmtNonZeroEffectAmount(fixedUnitsToDecimal(cap))}（NextPsPの10%を変換） → 次レベル ${resourceIconHtml("psp","PsP",18)} +${fmtNonZeroEffectAmount(fixedUnitsToDecimal(nextCap))}`}
     case"energyPt":return `現在Enなら約${fmt(pt(gameDecimal(state.en/2/25*5).times(factor)))} Pt → 次レベル 約${fmt(pt(gameDecimal(state.en/2/25*5).times(next)))} Pt`;
     case"energyExp":return `現在Enなら約${fmt(exp(gameDecimal(state.en/2/25*5).times(factor)))} Exp → 次レベル 約${fmt(exp(gameDecimal(state.en/2/25*5).times(next)))} Exp`;
     case"energyChance":{const raw=gameDecimal(8).times(gamePow(PSP_SLICE_EFFECT_BASE,lv-1)),nextRaw=gameDecimal(8).times(gamePow(PSP_SLICE_EFFECT_BASE,target-1));return `成功率は現在En% → 成功時 ${psp(raw)}; 次レベル ${psp(nextRaw)}`}
@@ -2335,13 +2351,39 @@ function upgradePolynomialPrefixUnits(id,start,count){
   }
   return decimalToFixedUnits(sum);
 }
+// 【目的】スピン所持数拡張の丸め済み等比コストを、複数Lv分正確に合算します。
+// 【処理】通常範囲は各Lvの丸め済みコストを個別に加算し、極端に大きな購入数ではDecimal等比和へ切り替えます。
+function spinCapCostPrefixUnits(start,count){
+  const first=Math.max(0,Math.floor(Number(start)||0)),n=Math.max(0,Math.floor(Number(count)||0));
+  if(!n)return gameDecimal(0);
+  if(n<=20000){let total=gameDecimal(0);for(let i=0;i<n;i++)total=total.plus(roundedFixedInteger(fixedCostPower(20,1.5,first+i)));return total;}
+  return geometricSeriesCostUnits(fixedCostPower(20,1.5,first),numberToFixedUnits(1.5),n);
+}
+// 【目的】獲得トークン追加の急増コストを、巨大なMax購入数でも安全に合算します。
+// 【処理】通常は全LvをDecimalで加算し、合計が極端に長い場合は有効桁に影響しない先頭の微小項を省いて末尾を合算します。
+function tokenBonusCostPrefixUnits(start,count,costAtLevel,tailCount=32){
+  const first=Math.max(0,Math.floor(Number(start)||0)),n=Math.max(0,Math.floor(Number(count)||0));
+  if(!n)return gameDecimal(0);
+  const from=n>tailCount?first+n-tailCount:first;let total=gameDecimal(0);
+  for(let level=from;level<first+n;level++)total=total.plus(costAtLevel(level));
+  return total;
+}
+function prestigeTokenBonusCostPrefixUnits(start,count){
+  return tokenBonusCostPrefixUnits(start,count,level=>fixedCostPowerOfTen(24+Math.max(0,Math.floor(level))**2),16);
+}
+function essenceTokenBonusCostPrefixUnits(start,count){
+  return tokenBonusCostPrefixUnits(start,count,level=>decimalToFixedUnits(gameDecimal(500).times(gamePow(3,gameDecimal(level).plus(gameDecimal(level).div(10).pow(2))))),64);
+}
 // 【目的】強化コスト関数へ等比数列または累積コスト公式を紐付けます。
-// 【処理】等比価格は等比数列の和、多項式価格はべき和の式、その他の少数段階価格は実コストを合算します。
+// 【処理】等比価格は等比数列の和、多項式価格はべき和の式、丸め付き・急増コストは専用の累積和を利用します。
 function upgradeCostFunction(upgrade,scaleFn=null){
   const fn=level=>{const units=upgradeCostUnits(upgrade,level);return scaleFn?scaleFn(units):units};
   if(upgrade?.seriesGrowth!=null)fn.geometricGrowthUnits=numberToFixedUnits(upgrade.seriesGrowth);
   else if(["baseAuto","sliceAuto","pt","exp","psp","lk","ticket","ds","rankKeep","autoInterval","lkAuto"].includes(upgrade?.id))fn.prefixSumUnits=(start,count)=>upgradePolynomialPrefixUnits(upgrade.id,start,count);
   else if(upgrade?.id==="ascensionInitialPt")fn.prefixSumUnits=power15RangeCostUnits;
+  else if(upgrade?.id==="spinCap")fn.prefixSumUnits=spinCapCostPrefixUnits;
+  else if(upgrade?.id==="tokenBonus")fn.prefixSumUnits=prestigeTokenBonusCostPrefixUnits;
+  else if(upgrade?.id==="token")fn.prefixSumUnits=essenceTokenBonusCostPrefixUnits;
   return fn;
 }
 function purchasePreview(costFn,currentLv,n,funds=Infinity,maxLevel=Infinity){
@@ -2389,6 +2431,17 @@ function purchasePreview(costFn,currentLv,n,funds=Infinity,maxLevel=Infinity){
   const totalUnits=totalFor(bought);
   return{total:fixedUnitsToNumber(totalUnits),totalUnits,nextLv:currentLv+bought,bought};
 }
+// 【目的】まとめ買いの購入可否を、選択した全レベルの累積コストで統一判定します。
+// 【処理】固定個数は等比数列などで求めた合計額を全額払える場合だけ許可し、Maxは残高で買える最後のレベルまで購入します。
+function purchaseSelectionPreview(costFn,currentLv,requestedCount,funds,maxLevel=Infinity,maxMode=false){
+  const requested=Math.max(0,Math.floor(Number(requestedCount)||0));
+  const targetCount=maxLevel===Infinity?requested:Math.min(requested,Math.max(0,Math.floor(Number(maxLevel)-Number(currentLv))));
+  const affordable=purchasePreview(costFn,currentLv,targetCount,funds,maxLevel);
+  const selected=maxMode?affordable:purchasePreview(costFn,currentLv,targetCount,null,maxLevel);
+  const fundsUnits=(funds===Infinity||funds===null)?null:((funds instanceof ExtendedDecimal)?funds:numberToFixedUnits(funds));
+  const wholeBatchAffordable=targetCount>0&&affordable.bought===targetCount&&(fundsUnits===null||gameDecimal(affordable.totalUnits).lte(fundsUnits));
+  return{targetCount,affordable,selected,canPurchase:maxMode?affordable.bought>0:wholeBatchAffordable};
+}
 
 // 【目的】基礎能力をまとめて購入します。
 // 【処理】選択個数ぶんの各Lvコストを合計し、購入後のLvと次効果を表示に反映します。
@@ -2401,11 +2454,9 @@ function nextPspUpgradeSum(startLevel,count){const n=Math.max(0,Math.floor(Numbe
 function upgradeBase(id,countOverride=null){
   if(isBlockedByChallenge("baseUpgrade")||isChallenge(102))return toast("このチャレンジ中は基礎能力を強化できません");
   const u=baseUpgrades.find(x=>x.id===id),l=Number(state.baseUpgrades[id])||0;if(!u||(u.max&&l>=u.max)|| (u.treeReq&&!hasTree(u.treeReq)))return;
-  const count=countOverride==null?buyCountFor("shop"):Math.max(1,Math.floor(Number(countOverride)||1)),scaledCost=markGeometricCost(x=>multiplyFixedUnitValues(upgradeCostUnits(u,x),shopCostMultiplierUnits()),u.seriesGrowth),preview=purchasePreview(scaledCost,l,count,getPtUnits(),u.max??Infinity);let spendUnits=preview.totalUnits,bought=preview.bought;
-  const targetCount=u.max?Math.min(count,Math.max(0,u.max-l)):count;
-  if(!bought)return toast("Ptが足りません");
-  if(state.ui.buyCount.shop!=="Max"&&bought<targetCount)return toast("指定した個数分の強化に必要なPtが足りません");
-  spendPtUnits(spendUnits);
+  const count=countOverride==null?buyCountFor("shop"):Math.max(1,Math.floor(Number(countOverride)||1)),scaledCost=markGeometricCost(x=>multiplyFixedUnitValues(upgradeCostUnits(u,x),shopCostMultiplierUnits()),u.seriesGrowth),plan=purchaseSelectionPreview(scaledCost,l,count,getPtUnits(),u.max??Infinity,countOverride==null&&state.ui.buyCount.shop==="Max"),preview=plan.selected,bought=preview.bought;
+  if(!plan.canPurchase)return toast(bought?"指定した個数分の強化に必要なPtが足りません":"Ptが足りません");
+  spendPtUnits(preview.totalUnits);
   if(id==="nextPsp")addResource("nextPsp",nextPspUpgradeSum(l,bought));
   state.baseUpgrades[id]=l+bought;playSfx("upgrade");commit();
 }
@@ -2414,8 +2465,8 @@ function upgradeBase(id,countOverride=null){
 // 【処理】選択個数ぶんのPsPコストを合計し、購入後の効果と次のLvを画面へ反映します。
 function upgradePrestige(id,countOverride=null){
   const u=prestigeUpgrades.find(x=>x.id===id),l=Number(state.prestigeUpgrades[id])||0;if(!u||(u.max&&l>=u.max)||(u.treeReq&&!hasTree(u.treeReq)))return;
-  const count=countOverride==null?buyCountFor("prestige"):Math.max(1,Math.floor(Number(countOverride)||1)),costFn=upgradeCostFunction(u),preview=purchasePreview(costFn,l,count,getResourceUnits("psp"),u.max??Infinity);let spend=preview.totalUnits,bought=preview.bought;
-  const targetCount=u.max?Math.min(count,Math.max(0,u.max-l)):count;if(!bought)return toast("PsPが足りません");if(state.ui.buyCount.prestige!=="Max"&&bought<targetCount)return toast("指定した個数分の強化に必要なPsPが足りません");subtractResourceUnits("psp",spend);state.prestigeUpgrades[id]=l+bought;playSfx("upgrade");commit();
+  const count=countOverride==null?buyCountFor("prestige"):Math.max(1,Math.floor(Number(countOverride)||1)),costFn=upgradeCostFunction(u),plan=purchaseSelectionPreview(costFn,l,count,getResourceUnits("psp"),u.max??Infinity,countOverride==null&&state.ui.buyCount.prestige==="Max"),preview=plan.selected,bought=preview.bought;
+  if(!plan.canPurchase)return toast(bought?"指定した個数分の強化に必要なPsPが足りません":"PsPが足りません");subtractResourceUnits("psp",preview.totalUnits);state.prestigeUpgrades[id]=l+bought;playSfx("upgrade");commit();
 }
 
 // 【目的】装備中スライスをまとめて強化します。
@@ -2423,8 +2474,8 @@ function upgradePrestige(id,countOverride=null){
 function upgradeSlice(id,tab="customize",countOverride=null){
   if(isBlockedByChallenge("sliceUpgrade")||isChallenge(102)||isChallenge(4))return toast("このチャレンジ中はスライスを強化できません");
   const s=SLICES[id],l=sliceLv(id);if(!s||l>=s.max)return;
-  const count=countOverride==null?buyCountFor(tab):Math.max(1,Math.floor(Number(countOverride)||1)),costFn=markGeometricCost(x=>sliceCostUnits(id,x),s.max<Infinity?2:SLICE_COST_GROWTH_BASE),preview=purchasePreview(costFn,l,count,getPtUnits(),s.max);let spendUnits=preview.totalUnits,bought=preview.bought;
-  const targetCount=s.max===Infinity?count:Math.min(count,Math.max(0,s.max-l));if(!bought)return toast("Ptが足りません");if(state.ui.buyCount[tab]!=="Max"&&bought<targetCount)return toast("指定した個数分の強化に必要なPtが足りません");spendPtUnits(spendUnits);state.slices[id]=l+bought;sanitizeShop();playSfx("upgrade");commit();
+  const count=countOverride==null?buyCountFor(tab):Math.max(1,Math.floor(Number(countOverride)||1)),costFn=markGeometricCost(x=>sliceCostUnits(id,x),s.max<Infinity?2:SLICE_COST_GROWTH_BASE),plan=purchaseSelectionPreview(costFn,l,count,getPtUnits(),s.max,countOverride==null&&state.ui.buyCount[tab]==="Max"),preview=plan.selected,bought=preview.bought;
+  if(!plan.canPurchase)return toast(bought?"指定した個数分の強化に必要なPtが足りません":"Ptが足りません");spendPtUnits(preview.totalUnits);state.slices[id]=l+bought;sanitizeShop();playSfx("upgrade");commit();
 }
 // 【目的】ユーザーが選択したスライスだけを装備・解除します。
 // 【処理】通常プレイではPt系・Exp系の最低割合を理由に代替スライスを自動装備しません。最小装備数2枚と装備枠上限だけを確認します。
@@ -2443,8 +2494,8 @@ function toggleEquip(id){
 // 【処理】Lkを消費し、選択個数ぶんのコストを連続計算してLvを上げます。Lv上限はありません。
 function upgradeLk(id,countOverride=null){
   const u=lkUpgradeDefs.find(x=>x.id===id),l=Number(state.lkUpgrades[id])||0;if(!u)return;
-  const count=countOverride==null?buyCountFor("minigame"):Math.max(1,Math.floor(Number(countOverride)||1)),costFn=upgradeCostFunction(u),preview=purchasePreview(costFn,l,count,getResourceUnits("lk"),u.max??Infinity);let spend=preview.totalUnits,bought=preview.bought;
-  if(!bought)return toast("Lkが足りません");if(state.ui.buyCount.minigame!=="Max"&&bought<count)return toast("指定した個数分の強化に必要なLkが足りません");subtractResourceUnits("lk",spend);state.lkUpgrades[id]=l+bought;playSfx("upgrade");commit();
+  const count=countOverride==null?buyCountFor("minigame"):Math.max(1,Math.floor(Number(countOverride)||1)),costFn=upgradeCostFunction(u),plan=purchaseSelectionPreview(costFn,l,count,getResourceUnits("lk"),u.max??Infinity,countOverride==null&&state.ui.buyCount.minigame==="Max"),preview=plan.selected,bought=preview.bought;
+  if(!plan.canPurchase)return toast(bought?"指定した個数分の強化に必要なLkが足りません":"Lkが足りません");subtractResourceUnits("lk",preview.totalUnits);state.lkUpgrades[id]=l+bought;playSfx("upgrade");commit();
 }
 // 【目的】自動購入による画面更新で、操作中の<select>プルダウンを閉じないようにします。
 // 【処理】selectがフォーカス中なら再描画を保留し、selectからフォーカスが外れた時点で一度だけ画面を更新します。
@@ -2784,7 +2835,7 @@ function performPrestige(challengeStart=false){
   // 【目的】報酬を伴わないチャレンジ開始リセットをプレステージ回数に含めません。
   // 【処理】通常のプレステージだけ通算回数・現在のアセンション内回数・DS期間内回数を増やします。チャレンジ開始時のリセットではこれらを変更しません。
   if(!challengeStart||oldLv>=30){state.prestiges++;state.stats.totalPrestiges++;speedrunRecordCounter("prestige",state.stats.totalPrestiges);state.period.transcendence.prestiges=(Number(state.period.transcendence.prestiges)||0)+1;state.period.dimensionBoost.prestiges=(Number(state.period.dimensionBoost.prestiges)||0)+1;}
-  setPtBalanceUnits(initialPtUnits);setResource("exp",0);state.lv=state.challenge?1:(lkLv>0?Math.max(1,Math.min(lkLv*3,oldLv)):1);setResource("en",0);state.rank=Math.max(0,Number(state.dtUpgrades?.rankKeep)||0);state.baseUpgrades={};state.slices=keepSlices;state.boosts=[];state.combo=0;state.overflowBoost=1;
+  setPtBalanceUnits(initialPtUnits);setResource("exp",0);state.lv=state.challenge?1:(lkLv>0?Math.max(1,Math.min(lkLv*3,oldLv)):1);setResource("en",0);state.rank=0;state.baseUpgrades={};state.slices=keepSlices;state.boosts=[];state.combo=0;state.overflowBoost=1;
   state.stats.reachedLv30ThisPrestige=false;state.stats.maxPtPrestige=0;state.stats.maxPtPrestigeDecimal="0";state.currentCounts.rebirthsThisPrestige=0;state.manualRestocks=0;refillShop(false);autoSimStartSliceRestockWindow();restoreSpinsAfterReset();state.charged={targets:{}};resetPeriod("prestige");
   autoSimRecordReset("prestige",challengeStart);
   return true;
@@ -2795,11 +2846,14 @@ function performPrestige(challengeStart=false){
 function challengeTokenBonus(){
   return [1,2,3,4,5,6].reduce((sum,id)=>sum+challengeCompletedLevels(id),0)+3*challengeCompletedLevels(106);
 }
+// 【目的】Rank由来・チャレンジ由来以外のToken獲得源を一括表示・計算します。
+// 【処理】プレステージ強化、エッセンス強化、DS実績の各ボーナスを合算します。
+function otherAscensionTokenBonus(){return Math.max(0,Math.floor((Number(state.prestigeUpgrades?.tokenBonus)||0)+essenceUpgradeLevel("token")+achievementLevel("dimensionScore")))}
 function ascensionTokenGainUnits(){
   // 【目的】次回アセンション時のToken見込みをDecimal固定小数点で求めます。
   // 【処理】Rank由来Tokenと各種ボーナスをDecimalで合算し、今回のトランセンデンスで既に得たToken単位を差し引きます。
   const rankBonus=gameDecimal(Math.max(0,Math.floor(effectiveRank()-9)));
-  const otherBonus=gameDecimal(Math.max(0,Math.floor(challengeTokenBonus()+(Number(state.prestigeUpgrades.tokenBonus)||0)+essenceUpgradeLevel("token")+achievementLevel("dimensionScore"))));
+  const otherBonus=gameDecimal(challengeTokenBonus()+otherAscensionTokenBonus());
   const totalUnits=rankBonus.plus(otherBonus).times(FIXED_POINT_SCALE).minus(getResourceUnits("currentTransToken"));
   return totalUnits.gt(0)?totalUnits:gameDecimal(0);
 }
@@ -3233,9 +3287,9 @@ function guideContent(){
     {key:"prestige",name:"プレステージ",show:u.prestige,body:`30以上の5の倍数にレベルアップするとNextPsPが増えます。<br>リボーンでLvをリセットしてもNextPsPは消えません。<br>プレステージを実行するとリボーンでリセットされるものに加えてPt,Rank,スライスレベルもリセットされますがNextPsPが正式にプレステージポイント(PsP)に加算されます。<br>(所持しているスライスはレベル1に戻るだけで消えません。)また、プレステージの回数に応じてPt倍率を獲得します.`},
     {key:"achievements",name:"実績",show:!!state.unlockedTabs.achievements,body:`目標を達成すると実績のレベルが上がり、それに伴いバフを得ることができます。<br>これらのバフはリセットされません。ゲームの進行に伴い項目数は増えていきます。`},
     {key:"challenge",name:"チャレンジ",show:u.challenge,body:`ハンデ付きでゴールを目指します。開始時は該当リセットを実行し、その後チャレンジが開始されます。<br>予約をして次にリセットした時に自動で始めることもできます。ゴールに到達すると様々なバフを受け取れます。<br>プレステージチャレンジではさらにクリアするたびにトークンの獲得量が1枚増えます。<br>該当レイヤーより上のリセットでリセットされます.`},
-    {key:"ascension",name:"アセンション",show:u.ascension,body:`プレステージリセットに加えてRankが前回のアセンション時のRankを超えた時に実行できます。<br>アセンションはRank10で実行可能になります。アセンションタブとこのガイドはRank9で解放されます。<br>アセンションを実行するとプレステージでリセットされるものに加えて所持しているスライス、プレステージ関係もリセットしますが、更新したRankに応じてトークン(Token)を獲得できます。<br>Tokenはツリーのアップグレードを購入するのに使えます。今回の獲得予定量は、max(0, Rank由来Token + チャレンジTokenボーナス + Token強化ボーナス − 通算獲得Token)です。間違えても振りなおしができます。`},
+    {key:"ascension",name:"アセンション",show:u.ascension,body:`アセンションは${resourceIconHtml("rank","Rank",16)}Rank10で実行可能になります。<br>アセンションを実行するとプレステージでリセットされるものに加えて、所持しているスライス、${resourceIconHtml("psp","PsP",16)}PsP、プレステージアップグレード、プレステージチャレンジもリセットしますが、トークン(${resourceIconHtml("token","Token",16)}Token)を獲得できます。<br>${resourceIconHtml("token","Token",16)}Tokenの獲得量は10以降の${resourceIconHtml("rank","Rank",16)}Rank、プレステージチャレンジのクリア数や後に解放される要素によって増えます。これらの値を合算した後、これまでに獲得した${resourceIconHtml("token","Token",16)}Tokenを引いた値が実際の獲得量になるため、無限に稼ぐことはできません。<br>${resourceIconHtml("token","Token",16)}Tokenはツリーのアップグレードを購入するのに使えます。ツリーのアップグレードを購入すると次のアップグレードが購入可能になります。間違えたり気が変わったりした場合は振りなおしができます（振りなおし時にはアセンションリセットが行われます）。`},
     {key:"minigame",name:"ミニゲーム",show:u.minigame,body:`チケット(Ticket)を使ってミニゲームで遊び、自動化のアップグレードを買える運(Lk)を獲得できます。<br>ハイ&ロー、ブラックジャック、サイコロポーカー、ビンゴを選択できます。`},
-    {key:"dimensionBoost",name:"ディメンションブースト",show:hasTree("9"),body:`アセンションをする代わりにディメンションブーストを行えるようになりました。<br>これを実行すると所持しているPt,Rank,PsPに基づきディメンションスコア(DS)を上書きします。<br>(あくまでも上書きで、加算はされません)<br>現在のDSに基づき様々なバフを獲得し、その項目はDSが増えると徐々に増えていきます。<br>アセンションを実行するとこれは減少します。`},
+    {key:"dimensionBoost",name:"ディメンションブースト",show:hasTree("9"),body:`アセンションをする代わりにディメンションブーストを行えるようになりました。<br>ディメンションブーストを実行するとアセンションリセットが実行されますが、所持している${resourceIconHtml("pt","Pt",16)}Pt、${resourceIconHtml("rank","Rank",16)}Rank、${resourceIconHtml("psp","PsP",16)}PsPに基づきディメンションスコア(${resourceIconHtml("ds","DS",16)}DS)を上書きします。<br>（あくまでも上書きで、加算はされません）<br>現在の${resourceIconHtml("ds","DS",16)}DSに基づき様々なバフを獲得し、その項目は${resourceIconHtml("ds","DS",16)}DSが増えると徐々に増えていきます。<br>アセンションを実行すると${resourceIconHtml("ds","DS",16)}DSは一定の割合で減少します。`},
     {key:"transcendence",name:"トランセンデンス",show:hasTree("18")||(Number(state.stats.totalTranscendences)||0)>0,body:`アセンションより上位のリセットです。実行するとアセンションでリセットされる内容に加えて${resourceIconHtml("token","Token",16)}Token、アセンションツリー、${resourceIconHtml("lk","Lk",16)}Lk、${resourceIconHtml("lk","Lk",16)}Lkアップグレード、${resourceIconHtml("ds","DS",16)}DSがリセットされます。<br>一方でカタリスト(${resourceIconHtml("ctl","Ctl",16)}Ctl)を獲得し、所持${resourceIconHtml("ctl","Ctl",16)}Ctlに応じて毎秒エッセンス(${resourceIconHtml("es","Es",16)}Es)が生産されます。${resourceIconHtml("es","Es",16)}Esでエッセンスアップグレードを購入できます。(${resourceIconHtml("es","Es",16)}Esとエッセンスアップグレードはトランセンデンス時にリセットされます)。<br>また、${resourceIconHtml("es","Es",16)}Esや${resourceIconHtml("ctl","Ctl",16)}Ctlなどを消費してトランセンデンスアップグレードを購入することによりゲームを進行させることができます.`},
     {key:"destiny",name:"ディスティニー",show:hasTransUpgrade("TU2"),body:`ミニゲームに特殊なミニゲーム「ディスティニーダーツ」が解放されました。<br>ここでは今持っている${resourceIconHtml("lk","Lk",16)}Lkと${resourceIconHtml("ticket","Ticket",16)}Ticketを全消費して1回プレイすることができます。${resourceIconHtml("ticket","Ticket",16)}Ticketは${resourceIconHtml("lk","Lk",16)}Lkに変換された後に全消費されるため、使いきる必要はありませんが、変換後の消費${resourceIconHtml("lk","Lk",16)}Lkが1M(1e6)以上である必要があります。<br>ミニゲームが終わった後、変換後の消費${resourceIconHtml("lk","Lk",16)}Lkと結果に基づいて宿命(${resourceIconHtml("dt","Dt",16)}Dt)を獲得します。獲得した${resourceIconHtml("dt","Dt",16)}Dtはトランセンデンスでリセットされない${resourceIconHtml("dt","Dt",16)}宿命自動化アップグレードに使用することができます.`},
 
@@ -3286,10 +3340,8 @@ function refreshCustomizePurchaseButtons(content){
     const id=card.dataset.customizeSliceId,s=SLICES[id];if(!s)continue;
     const level=sliceLv(id),equipped=state.equipped.includes(id),equip=card.querySelector('button[onclick^="toggleEquip("]'),upgrade=card.querySelector('button[onclick^="upgradeSlice("]');
     setPurchaseButtonAvailability(equip,equipped?state.equipped.length<=2:state.equipped.length>=state.maxEquip);
-    const costFn=markGeometricCost(x=>sliceCostUnits(id,x),s.max<Infinity?2:SLICE_COST_GROWTH_BASE),affordable=purchasePreview(costFn,level,count,ptUnits,s.max);
-    const preview=state.ui.buyCount.customize==="Max"?affordable:purchasePreview(costFn,level,count,null,s.max);
-    const targetCount=Math.min(count,Math.max(0,s.max-level));
-    const unavailable=level>=s.max||gameDecimal(ptUnits).lt(sliceCostUnits(id,level))||isChallenge(102)||isChallenge(4)||(state.ui.buyCount.customize!=="Max"&&(preview.bought<targetCount||affordable.bought<targetCount));
+    const costFn=markGeometricCost(x=>sliceCostUnits(id,x),s.max<Infinity?2:SLICE_COST_GROWTH_BASE),plan=purchaseSelectionPreview(costFn,level,count,ptUnits,s.max,state.ui.buyCount.customize==="Max"),affordable=plan.affordable,preview=plan.selected;
+    const unavailable=level>=s.max||!plan.canPurchase||isChallenge(102)||isChallenge(4);
     setPurchaseButtonAvailability(upgrade,unavailable);
   }
 }
@@ -3818,9 +3870,9 @@ function pageCustomize(){
   const renderItem=id=>{
     const s=SLICES[id],l=sliceLv(id),equipped=equippedIds.includes(id);
     const equipButton=equipped?`<button onclick="toggleEquip('${id}')" ${state.equipped.length<=2?'disabled':''}>外す</button>`:`<button onclick="toggleEquip('${id}')" ${state.equipped.length>=state.maxEquip?'disabled':''}>装備</button>`;
-    const sliceCostFn=markGeometricCost(x=>sliceCostUnits(id,x),s.max<Infinity?2:SLICE_COST_GROWTH_BASE),affordable=purchasePreview(sliceCostFn,l,count,getPtUnits(),s.max),preview=state.ui.buyCount.customize==="Max"?affordable:purchasePreview(sliceCostFn,l,count,null,s.max);
-    const targetCount=Math.min(count,Math.max(0,s.max-l));const upgradeDisabled=l>=s.max||gameDecimal(getPtUnits()).lt(sliceCostUnits(id,l))||isChallenge(102)||isChallenge(4)||(state.ui.buyCount.customize!=="Max"&&(preview.bought<targetCount||affordable.bought<targetCount));
-    const shown=state.ui.buyCount.customize==="Max"?affordable:preview;
+    const sliceCostFn=markGeometricCost(x=>sliceCostUnits(id,x),s.max<Infinity?2:SLICE_COST_GROWTH_BASE),plan=purchaseSelectionPreview(sliceCostFn,l,count,getPtUnits(),s.max,state.ui.buyCount.customize==="Max"),affordable=plan.affordable,preview=plan.selected;
+    const upgradeDisabled=l>=s.max||!plan.canPurchase||isChallenge(102)||isChallenge(4);
+    const shown=preview;
     const bulkSelected=state.ui.buyCount.customize==="Max"||count>1;
     const effectPreview=l>=s.max?sliceSpecificCurrent(id,l):bulkSelected&&shown.bought>0?sliceSpecific(id,l,shown.nextLv):sliceSpecific(id,l);
     const purchaseText=l>=s.max?"強化上限":shown.bought?`合計 ${fmtFixedUnits(shown.totalUnits)} ${resourceIconHtml("pt","Pt",16)} / ${shown.bought}レベル購入${state.ui.buyCount.customize!=="Max"&&shown.bought<count?` / ${count}レベル分は購入不可`:""}`:`次レベル ${fmtFixedUnits(sliceCostUnits(id,l))} ${resourceIconHtml("pt","Pt",16)}`;
@@ -3844,15 +3896,15 @@ function pageShop(){
   const baseAuto=state.unlockedTabs.minigame?`<label><input type="checkbox" ${state.ui.baseAutoEnabled!==false?'checked':''} onchange="state.ui.baseAutoEnabled=this.checked;save()"> 基礎能力自動強化を有効化</label>`:"";
   const sliceAuto=state.unlockedTabs.minigame?`<label><input type="checkbox" ${state.ui.sliceAutoEnabled!==false?'checked':''} onchange="state.ui.sliceAutoEnabled=this.checked;save()"> スライス自動強化を有効化</label>`:"";
   const baseRows=baseUpgrades.filter(u=>(u.id!=="spinSpeed"||Number(state.stats.totalRebirths||0)>0)&&(!["energyMax","nextPsp"].includes(u.id)||Number(state.stats.totalPrestiges||0)>0)&&(!u.treeReq||hasTree(u.treeReq))).map(u=>{
-    const l=Number(state.baseUpgrades[u.id])||0,scaledCost=markGeometricCost(x=>multiplyFixedUnitValues(upgradeCostUnits(u,x),shopCostMultiplierUnits()),u.seriesGrowth),affordable=purchasePreview(scaledCost,l,count,getPtUnits(),u.max??Infinity),n=maxSelected?affordable:purchasePreview(scaledCost,l,count,null,u.max??Infinity);
-    const targetCount=u.max?Math.min(count,Math.max(0,u.max-l)):count;const unavailable=(u.max&&l>=u.max)||gameDecimal(getPtUnits()).lt(scaledCost(l))||(state.ui.buyCount.shop!=="Max"&&(n.bought<targetCount||affordable.bought<targetCount));
+    const l=Number(state.baseUpgrades[u.id])||0,scaledCost=markGeometricCost(x=>multiplyFixedUnitValues(upgradeCostUnits(u,x),shopCostMultiplierUnits()),u.seriesGrowth),plan=purchaseSelectionPreview(scaledCost,l,count,getPtUnits(),u.max??Infinity,maxSelected),affordable=plan.affordable,n=plan.selected;
+    const unavailable=(u.max&&l>=u.max)||!plan.canPurchase;
     const previewEffect=u.id==="nextPsp"?(n.bought?`NextPsP +${fmt(nextPspUpgradeSum(l,n.bought))}（${n.bought}回分の合計）`:"購入可能なレベルがありません"):count>1?`レベル${n.nextLv}: ${u.desc(n.nextLv)}`:u.next(l);
     return `<tr><td>${upgradeNameHtml(u.name,"base",u.id)}</td><td>${l}${u.max?`/${u.max}`:""}</td><td>${u.desc(l)}</td><td>${u.max&&l>=u.max?"強化上限":previewEffect}</td><td>${u.max&&l>=u.max?'強化上限':`${fmtFixedUnits(n.totalUnits)} ${resourceIconHtml("pt","Pt",16)}`}</td><td><button onclick="upgradeBase('${u.id}')" ${unavailable?'disabled':''}>強化</button></td></tr>`;
   }).join("");
   const sliceCards=state.equipped.map(id=>{
-    const s=SLICES[id],l=sliceLv(id),sliceCostFn=markGeometricCost(x=>sliceCostUnits(id,x),s.max<Infinity?2:SLICE_COST_GROWTH_BASE),affordable=purchasePreview(sliceCostFn,l,count,getPtUnits(),s.max),n=maxSelected?affordable:purchasePreview(sliceCostFn,l,count,null,s.max);
-    const targetCount=Math.min(count,Math.max(0,s.max-l));const disabled=l>=s.max||gameDecimal(getPtUnits()).lt(sliceCostUnits(id,l))||isChallenge(102)||isChallenge(4)||(state.ui.buyCount.shop!=="Max"&&(n.bought<targetCount||affordable.bought<targetCount));
-    const shown=maxSelected?affordable:n;
+    const s=SLICES[id],l=sliceLv(id),sliceCostFn=markGeometricCost(x=>sliceCostUnits(id,x),s.max<Infinity?2:SLICE_COST_GROWTH_BASE),plan=purchaseSelectionPreview(sliceCostFn,l,count,getPtUnits(),s.max,maxSelected),affordable=plan.affordable,n=plan.selected;
+    const disabled=l>=s.max||!plan.canPurchase||isChallenge(102)||isChallenge(4);
+    const shown=n;
     const bulkSelected=maxSelected||count>1;
     const effectPreview=l>=s.max?sliceSpecificCurrent(id,l):bulkSelected&&shown.bought>0?sliceSpecific(id,l,shown.nextLv):sliceSpecific(id,l);
     const purchaseText=l>=s.max?"強化上限":shown.bought?`合計 ${fmtFixedUnits(shown.totalUnits)} ${resourceIconHtml("pt","Pt",16)} / ${shown.bought}レベル購入${!maxSelected&&shown.bought<count?` / ${count}レベル分は購入不可`:""}`:`次レベル ${fmtFixedUnits(sliceCostUnits(id,l))} ${resourceIconHtml("pt","Pt",16)}`;
@@ -3879,7 +3931,7 @@ function pageRebirth(){
 // 【処理】まとめ買い個数に応じて合計PsPコストと購入後効果を表示し、購入可能なら即時反映します。
 function pagePrestige(){
   const can=state.lv>=30||state.stats.reachedLv30ThisPrestige,q=state.challengeQueue?.layer==="prestige"?challenges.find(c=>c.id===state.challengeQueue.id):null,count=buyCountFor("prestige"),maxSelected=state.ui.buyCount.prestige==="Max";
-  return `<div class="panel"><h2>プレステージ</h2><div class="small">条件: Lv30（${fmtFullCount(state.lv)}/30）</div>${q?`<div class="note reserved-challenge">予約中: ${challengeDisplayId(q)} ${q.name}（このボタンでプレステージ後に開始） <button onclick="cancelQueuedChallenge()">予約取消</button></div>`:""}<button class="primary" style="background:#8080ff;border-color:#8080ff;color:#fff" onclick="tryReset('prestige')" ${(!can&&!q)||isBlockedByChallenge('prestige')?'disabled':''}>${q?`${challengeDisplayId(q)}を開始するためプレステージ`:"プレステージ"}</button><div class="note small" style="margin-top:9px">獲得予定量: ${fmtResource("nextPsp")}<br>プレステージPt倍率: ${fmt(prestigePtMult())} → ${fmt(prestigePtMultForCount((Number(state.prestiges)||0)+1))}</div>${hasTree("15")?`<div class="row" style="margin-top:10px"><label><input type="checkbox" ${state.ui.prestigeAutoEnabled!==false?'checked':''} onchange="state.ui.prestigeAutoEnabled=this.checked;save()"> Lk自動プレステージ強化</label></div>`:""}<h3 style="margin-top:15px">PsP強化</h3><label>まとめて購入 <select onchange="setBuyCount('prestige',this.value);renderApp()">${["1","5","10","25","50","Max"].map(v=>`<option ${state.ui.buyCount.prestige===v?'selected':''}>${v}</option>`).join("")}</select></label><table><tr><th>名前</th><th>レベル</th><th>今の効果</th><th>購入後</th><th>今回コスト</th><th></th></tr>${prestigeUpgrades.filter(u=>!u.treeReq||hasTree(u.treeReq)).map(u=>{const l=Number(state.prestigeUpgrades[u.id])||0,costFn=upgradeCostFunction(u),affordable=purchasePreview(costFn,l,count,getResourceUnits("psp"),u.max??Infinity),n=maxSelected?affordable:purchasePreview(costFn,l,count,null,u.max??Infinity);return `<tr><td>${upgradeNameHtml(u.name,"prestige",u.id)}</td><td>${l}${u.max?`/${u.max}`:""}</td><td>${u.desc(l)}</td><td>${u.max&&l>=u.max?"最大レベルです":count>1?`レベル${n.nextLv}: ${u.desc(n.nextLv)}`:u.next(l)}</td><td>${u.max&&l>=u.max?'強化上限':`${fmtFixedUnits(n.totalUnits)} ${resourceIconHtml("psp","PsP",16)}`}</td><td><button onclick="upgradePrestige('${u.id}')" ${u.max&&l>=u.max||!resourceAtLeast("psp",upgradeCostUnits(u,l))||(state.ui.buyCount.prestige!=="Max"&&(n.bought<Math.min(count,Math.max(0,(u.max??Infinity)-l))||affordable.bought<Math.min(count,Math.max(0,(u.max??Infinity)-l))))?'disabled':''}>強化</button></td></tr>`}).join("")}</table></div>`;
+  return `<div class="panel"><h2>プレステージ</h2><div class="small">条件: Lv30（${fmtFullCount(state.lv)}/30）</div>${q?`<div class="note reserved-challenge">予約中: ${challengeDisplayId(q)} ${q.name}（このボタンでプレステージ後に開始） <button onclick="cancelQueuedChallenge()">予約取消</button></div>`:""}<button class="primary" style="background:#8080ff;border-color:#8080ff;color:#fff" onclick="tryReset('prestige')" ${(!can&&!q)||isBlockedByChallenge('prestige')?'disabled':''}>${q?`${challengeDisplayId(q)}を開始するためプレステージ`:"プレステージ"}</button><div class="note small" style="margin-top:9px">獲得予定量: ${fmtResource("nextPsp")}<br>プレステージPt倍率: ${fmt(prestigePtMult())} → ${fmt(prestigePtMultForCount((Number(state.prestiges)||0)+1))}</div>${hasTree("15")?`<div class="row" style="margin-top:10px"><label><input type="checkbox" ${state.ui.prestigeAutoEnabled!==false?'checked':''} onchange="state.ui.prestigeAutoEnabled=this.checked;save()"> Lk自動プレステージ強化</label></div>`:""}<h3 style="margin-top:15px">PsP強化</h3><label>まとめて購入 <select onchange="setBuyCount('prestige',this.value);renderApp()">${["1","5","10","25","50","Max"].map(v=>`<option ${state.ui.buyCount.prestige===v?'selected':''}>${v}</option>`).join("")}</select></label><table><tr><th>名前</th><th>レベル</th><th>今の効果</th><th>購入後</th><th>今回コスト</th><th></th></tr>${prestigeUpgrades.filter(u=>!u.treeReq||hasTree(u.treeReq)).map(u=>{const l=Number(state.prestigeUpgrades[u.id])||0,costFn=upgradeCostFunction(u),plan=purchaseSelectionPreview(costFn,l,count,getResourceUnits("psp"),u.max??Infinity,maxSelected),n=plan.selected;return `<tr><td>${upgradeNameHtml(u.name,"prestige",u.id)}</td><td>${l}${u.max?`/${u.max}`:""}</td><td>${u.desc(l)}</td><td>${u.max&&l>=u.max?"最大レベルです":count>1?`レベル${n.nextLv}: ${u.desc(n.nextLv)}`:u.next(l)}</td><td>${u.max&&l>=u.max?'強化上限':`${fmtFixedUnits(n.totalUnits)} ${resourceIconHtml("psp","PsP",16)}`}</td><td><button onclick="upgradePrestige('${u.id}')" ${u.max&&l>=u.max||!plan.canPurchase?'disabled':''}>強化</button></td></tr>`}).join("")}</table></div>`;
 }
 
 // 【目的】チャレンジをプレステージ層とアセンション層に分けて表示します。
@@ -4053,7 +4105,7 @@ function pageAscension(){
   const ptBalance=resourceDecimal("pt"),pspBalance=resourceDecimal("psp"),ptLog=ptBalance.gt(0)?ptBalance.log10():gameDecimal(0),pspLog=pspBalance.gt(0)?pspBalance.log10():gameDecimal(0);
   const ptDS=ptLog.gt(24)?ptLog.minus(18):gameDecimal(1).plus(ptBalance.div("1e18")).log10(),rankDS=gameDecimal(effectiveRank()).minus(24).max(0),pspDS=pspLog.gt(10)?pspLog.minus(10):gameDecimal(1).plus(pspBalance.div("1e10")).log10(),otherDS=dimensionOtherScoreMultiplier();
   const dbDisabled=calculateDimensionScore().lte(resourceDecimal("dimensionScore"));
-  return `<div class="panel"><div class="row"><h2>アセンション</h2><span class="spacer"></span>${q?`<span class="note">予約中: ${challengeDisplayId(q)} ${q.name}</span>`:""}</div><div class="note"><div>RankからのToken: <b>${Math.max((Number(state.rank)||0)-9,0)}</b></div><div>チャレンジからのToken: <b>${fmt(challengeTokenBonus())}</b></div><div>アップグレード等からのTokenボーナス: <b>${fmt(Number(state.prestigeUpgrades.tokenBonus)||0)}</b></div><div>${transcendenceTabUnlocked?"このトランセンデンスで獲得済み":"獲得済み"}Token: <b>-${fmtResource("currentTransToken")}</b></div><div>次回獲得予定Token: <b>${fmt(gain)}</b></div><div class="small">（通常のアセンションはRank10で実行可能。アセンションチャレンジの開始・予約時はToken獲得量0でもリセットできます）</div></div><div class="row" style="margin-top:10px"><button class="primary" style="background:#c00080;border-color:#c00080;color:#fff" onclick="requestReset('ascension')" ${disableAscension?'disabled':''}>${zeroGainReset?'ツリーをリセット':q?'アセンションして予約チャレンジ開始':force?'強制アセンション':'アセンション'}</button><label><input type="checkbox" ${respec?'checked':''} ${!respecEnabled?'disabled':''} onchange="state.treeRespecNext=this.checked;save();renderApp()"> ツリーを振りなおす</label>${q?`<button onclick="cancelQueuedChallenge(${q.id})">予約取消</button>`:""}</div><div class="small">振りなおし指定時は購入したTokenを全返還し、次のアセンション後も選択ノードIDは1にします。通常条件を満たさない強制時は確認後、Token獲得量0でアセンションします。</div></div>
+  return `<div class="panel"><div class="row"><h2>アセンション</h2><span class="spacer"></span>${q?`<span class="note">予約中: ${challengeDisplayId(q)} ${q.name}</span>`:""}</div><div class="note"><div>RankからのToken: <b>${Math.max((Number(state.rank)||0)-9,0)}</b></div><div>チャレンジからのToken: <b>${fmt(challengeTokenBonus())}</b></div><div>それ以外からのToken: <b>${fmt(otherAscensionTokenBonus())}</b></div><div>${transcendenceTabUnlocked?"このトランセンデンスで獲得済み":"獲得済み"}Token: <b>-${fmtResource("currentTransToken")}</b></div><div>次回獲得予定Token: <b>${fmt(gain)}</b></div><div class="small">（通常のアセンションはRank10で実行可能。アセンションチャレンジの開始・予約時はToken獲得量0でもリセットできます）</div></div><div class="row" style="margin-top:10px"><button class="primary" style="background:#c00080;border-color:#c00080;color:#fff" onclick="requestReset('ascension')" ${disableAscension?'disabled':''}>${zeroGainReset?'ツリーをリセット':q?'アセンションして予約チャレンジ開始':force?'強制アセンション':'アセンション'}</button><label><input type="checkbox" ${respec?'checked':''} ${!respecEnabled?'disabled':''} onchange="state.treeRespecNext=this.checked;save();renderApp()"> ツリーを振りなおす</label>${q?`<button onclick="cancelQueuedChallenge(${q.id})">予約取消</button>`:""}</div><div class="small">振りなおし指定時は購入したTokenを全返還し、次のアセンション後も選択ノードIDは1にします。通常条件を満たさない強制時は確認後、Token獲得量0でアセンションします。</div></div>
   ${hasTree("9")?`<div class="panel"><h3>ディメンションブースト</h3><div>現在DS: <b>${fmtResource("dimensionScore")}</b> / 次回計算値: <b>${fmt(calculateDimensionScore())}</b></div><h4>DSボーナス</h4>${dimensionBonusRowsHtml()}<div class="small" style="margin:12px 0 8px">PtからのDS倍率: <b>${fmt(ptDS)}</b><br>RankからのDS倍率: <b>${fmt(rankDS)}</b><br>PsPからのDS倍率: <b>${fmt(pspDS)}</b><br>その他DS倍率: <b>${fmt(otherDS)}</b></div><button class="primary" style="background:#c00080;border-color:#c00080;color:#fff" onclick="performDimensionBoost()" ${dbDisabled?'disabled':''}>ディメンションブースト</button><div class="small" style="margin-top:8px">次のDSが現在のDSを超える場合のみ実行できます。</div></div>`:""}
   <div class="panel"><div class="row"><h3 style="margin:0">アセンションツリー</h3><span class="spacer"></span><button onclick="changeTreeZoom(-.1)" ${Number(state.ui.treeZoom||1)<=.5?'disabled':''}>−</button><span>ズーム ${Math.round(Number(state.ui.treeZoom||1)*100)}%</span><button onclick="changeTreeZoom(.1)" ${Number(state.ui.treeZoom||1)>=1.5?'disabled':''}>＋</button><button onclick="resetTreeZoom()">中央・100%</button></div><div class="grid tree-loadouts">${Array.from({length:6},(_,i)=>{const slot=state.treeLoadouts?.[i],count=Object.keys(slot?.tree||{}).filter(id=>slot.tree[id]).length,active=state.ui.activeTreeLoadout!==null&&Number(state.ui.activeTreeLoadout)===i;return `<div class="card ${active?'tree-loadout-active':''}"><div class="row"><b>ロードアウト ${i+1}</b><span class="spacer"></span><span class="small">${slot?.savedAt?`${count}ノード`:'未保存'}</span></div><div class="row" style="margin-top:8px;flex-wrap:wrap"><button onclick="saveTreeLoadout(${i})">保存</button><button class="${active?'good':''}" onclick="toggleTreeLoadout(${i})">${active?'読み込み解除':'読み込み'}</button><button onclick="copyTreeLoadoutClipboard(${i})">テキストをコピー</button><button onclick="pasteTreeLoadoutClipboard(${i})">テキストを貼り付け</button></div></div>`}).join('')}</div><div class="small">保存は現在の購入状況を記録します。ロードアウト文字列は「1,2-1,3,4-1,2-2」のようにノードIDをカンマで並べます。「読み込み」を有効にし、「ツリーを振りなおす」を指定してアセンションすると、自動的に再現されます。Tokenが足りない場合は下段のノードから順に除外されます。${state.ui.treeLoadoutNotice?`<br>${escapeHtml(state.ui.treeLoadoutNotice)}`:''}</div><div class="card tree-details"><div class="row"><h3 style="margin:0">${treeDescriptionIconHtml(sel,24)} ${sel.name}</h3><span class="spacer"></span><span>${sel.cost} Token</span></div><div class="small">ノードID: ${nodeDisplayId(state.ui.selectedTreeNode)}</div><p>${sel.desc}</p>${detailExtra?`<p><b>${detailExtra}</b></p>`:""}<div class="row"><button class="primary" onclick="buyNode('${state.ui.selectedTreeNode}')" ${!nodePurchasable(state.ui.selectedTreeNode)||!resourceAtLeast('token',sel.cost)?'disabled':''}>購入</button><span class="small">ノードを右クリックしても購入できます。</span></div></div><div class="treeSvgWrap">${renderTreeSvg()}</div></div>`;
 }
@@ -4064,7 +4116,7 @@ function pageMini(){
   const selected=state.ui.selectedMiniGame||"hl",betValue=state.ui.ticketBet||"10",parsedUnits=parseAmountUnits(betValue),basicUnits=multiplyFixedUnits(gameDecimal(parsedUnits).gt(numberToFixedUnits(1))?parsedUnits:numberToFixedUnits(1),lkMultiplier()),locked=!!miniState||!!state.bingo;
   // 【目的】ブラックジャック専用アイコンは表示しません。
   // 【処理】カードのスート記号はゲーム内のカード表示としてのみ残し、タイトルやメニューの装飾アイコンには使用しません。
-  return `<div class="panel"><h2>ミニゲーム</h2><div>所持Ticket: <b>${fmtResource("ticket")}</b> / Lk: <b>${fmtResource("lk")}</b></div><div class="row" style="margin-top:10px"><label>使用Ticket <input id="ticketBet" type="text" inputmode="decimal" value="${escapeHtml(betValue)}" oninput="state.ui.ticketBet=this.value;save();updateMiniBasicLkText()" ${locked?'disabled':''}></label><button onclick="setTicketRatio(.1)" ${locked?'disabled':''}>10%</button><button onclick="setTicketRatio(.25)" ${locked?'disabled':''}>25%</button><span id="miniBasicLk">基本獲得Lk: ${fmtFixedUnits(basicUnits)}（Lk倍率 ×${fmt(lkMultiplier())}）</span>${selected==='dice'?'<span class="small">最低賭けTicket: 500</span>':''}${selected==='bingo'?'<span class="small">最低賭けTicket: 10,000</span>':''}</div><div class="row" style="margin-top:10px"><div class="game-choice ${selected==='hl'?'selected':''}"><h3>ハイ&ロー</h3><div class="small">最小1枚から</div><button onclick="selectMiniGame('hl')" ${locked?'disabled':''}>選択</button></div><div class="game-choice ${selected==='bj'?'selected':''}"><h3 data-no-resource-icon>ブラックジャック</h3><div class="small">最小10枚から</div><button onclick="selectMiniGame('bj')" ${locked?'disabled':''}>選択</button></div>${hasTree('11-1')?`<div class="game-choice ${selected==='dice'?'selected':''}"><h3>サイコロポーカー</h3><div class="small">最小500枚から</div><button onclick="selectMiniGame('dice')" ${locked?'disabled':''}>選択</button></div>`:""}${hasTree('14-2')?`<div class="game-choice ${selected==='bingo'?'selected':''}"><h3>ビンゴ</h3><div class="small">最小10,000枚から</div><button onclick="selectMiniGame('bingo')" ${locked?'disabled':''}>選択</button></div>`:""}</div><div class="row" style="margin-top:10px"><button class="primary" onclick="startSelectedMiniGame()" ${locked?'disabled':''}>${selected==='hl'?'ハイ&ローを開始':selected==='bj'?'ブラックジャックを開始':selected==='dice'?'サイコロポーカーを開始':'ビンゴを開始'}</button></div><div class="panel mini-description" style="margin:12px 0 0"><h3 ${selected==='bj'?'data-no-resource-icon':''}>${selected==='hl'?'ハイ&ロー':selected==='bj'?'ブラックジャック':selected==='dice'?'サイコロポーカー':'ビンゴ'}</h3>${selected==='hl'?`次のカードの数字の大小を予想するゲームです。<br>最初の3秒に使われるカードが全て表示されます。<br>その後、1枚の最初のカードが配られゲーム開始です。<br>次のカードが今のカードより大きいと思うときはHighを、<br>逆に小さいと思うときはLowを選んでください。<br>同点だった場合は何も変わらず続行します。<br>予想が当たった場合、切り上げて運を獲得するか、全部を再び賭けて2倍にするか、<br>半分だけ獲得して残った半分を倍にするか選べます。<br>数字の大きさは A&gt;K&gt;Q&gt;J&gt;10&gt;9&gt;...&gt;3&gt;2 です.`:selected==='bj'?`手札の数字が21を超える直前で止めるゲームです。<br>開始すると2枚のカードが配られます。<br>そこからさらにHitして1枚引くかStandして終了するか選べます。<br>Hitをする際は5枚の候補カードの中からランダムに引かれます。<br>Standした時の数値の合計に基づいて運を獲得します。<br>ここで扱う数値はカードの数字にのみ影響し、<br>Aは11か1, KQJは10, 残りはカードの数字と同じです.`:selected==='dice'?`5つのサイコロを振り、役を揃えるゲームです。<br>サイコロを振った後、出た役に不満があれば<br>一部またはすべてのサイコロを振りなおすことができます。<br>振り直しは振ったサイコロの個数にかかわらず3回までです.`:`ビンゴカードの数字を縦横ななめいずれかの列で揃えるゲームです。<br>開始後、3x3のカードが配られた後、当選番号を抽選します。<br>カードの数字のいずれかが当選したら、そのカードに穴が開き、穴の開いた<br>数字が1列揃うたびに配当の倍率が上がります。<br>番号は12回抽選されます。<br>このゲームは目押しができるので100%運ではありません。`}</div><div id="miniGameArea" style="margin-top:14px"></div>${selected==='bingo'?`<div class="panel" style="margin:12px 0 0"><h3>ビンゴ 配当表</h3><table><tr><th>完成ライン</th><th>配当倍率</th></tr>${[[0,0],[1,2],[2,5],[3,10],[4,20],[5,30],[6,50]].map(([lines,mult])=>`<tr><td>${lines===0?'0':lines+'ライン'}</td><td>×${mult}</td></tr>`).join('')}</table></div>`:""}${selected==='dice'?`<div class="panel" style="margin:12px 0 0"><h3>サイコロポーカー 役・配当表</h3><table><tr><th>役</th><th>成立条件</th><th>配当倍率</th></tr>${[["ファイブダイス","5個すべて同じ",50],["フォーダイス","4個が同じ",20],["ストレート","1～5 または 2～6",10],["フルハウス","3個同じ＋2個同じ",8],["スリーダイス","3個が同じ",3],["ツーペア","2組のペア",1],["ワンペア","1組のペア",0.5],["ノーペア","ペアなし",0]].map(([name,condition,mult])=>`<tr><td>${name}</td><td>${condition}</td><td>×${fmt(mult)}</td></tr>`).join("")}</table></div>`:""}${selected==='bj'?`<div class="panel" style="margin:12px 0 0"><h3 data-no-resource-icon>ブラックジャック配当表</h3><table><tr><th>合計</th><th>倍率</th></tr>${[['21',10],['20',3],['19',2],['18',1.5],['17',1.3],['16',1],['15',.8],['14以下',.5],['22以上',0]].map(([v,m])=>`<tr><td>${v}</td><td>×${m}</td></tr>`).join('')}</table></div>`:""}</div><div class="panel"><h3>Lk自動化アップグレード</h3><div class="row"><label>まとめて購入 <select onchange="setBuyCount('minigame',this.value);renderApp()">${['1','5','10','25','50','Max'].map(v=>`<option ${state.ui.buyCount.minigame===v?'selected':''}>${v}</option>`).join('')}</select></label><span class="small">自動購入間隔: 5s</span></div><table class="luck-table"><tr><th>名前</th><th>レベル</th><th>今の効果</th><th>次の効果</th><th>今回コスト</th><th></th></tr>${lkUpgradeDefs.filter(u=>!u.treeReq||hasTree(u.treeReq)).map(u=>{const l=Number(state.lkUpgrades[u.id])||0,costFn=upgradeCostFunction(u),affordable=purchasePreview(costFn,l,buyCountFor('minigame'),getResourceUnits("lk")),n=state.ui.buyCount.minigame==="Max"?affordable:purchasePreview(costFn,l,buyCountFor('minigame'),null);return `<tr><td>${upgradeNameHtml(u.name,"luck",u.id)}</td><td>${l}</td><td class="lk-upgrade-description">${u.effect(l)}</td><td class="lk-upgrade-description">${buyCountFor('minigame')>1?`レベル${n.nextLv}: ${u.effect(n.nextLv)}`:u.next(l)}</td><td>${fmtFixedUnits(n.totalUnits)} ${resourceIconHtml("lk","Lk",16)}</td><td><button onclick="upgradeLk('${u.id}')" ${!resourceAtLeast("lk",upgradeCostUnits(u,l))||(state.ui.buyCount.minigame!=="Max"&&(n.bought<buyCountFor('minigame')||affordable.bought<buyCountFor('minigame')))?'disabled':''}>強化</button></td></tr>`}).join('')}</table></div>${hasTransUpgrade("TU2")?renderDestinyDartsPanel():""}${hasTransUpgrade("TU2")?renderDestinyUpgradePanel():""}`;
+  return `<div class="panel"><h2>ミニゲーム</h2><div>所持Ticket: <b>${fmtResource("ticket")}</b> / Lk: <b>${fmtResource("lk")}</b></div><div class="row" style="margin-top:10px"><label>使用Ticket <input id="ticketBet" type="text" inputmode="decimal" value="${escapeHtml(betValue)}" oninput="state.ui.ticketBet=this.value;save();updateMiniBasicLkText()" ${locked?'disabled':''}></label><button onclick="setTicketRatio(.1)" ${locked?'disabled':''}>10%</button><button onclick="setTicketRatio(.25)" ${locked?'disabled':''}>25%</button><span id="miniBasicLk">基本獲得Lk: ${fmtFixedUnits(basicUnits)}（Lk倍率 ×${fmt(lkMultiplier())}）</span>${selected==='dice'?'<span class="small">最低賭けTicket: 500</span>':''}${selected==='bingo'?'<span class="small">最低賭けTicket: 10,000</span>':''}</div><div class="row" style="margin-top:10px"><div class="game-choice ${selected==='hl'?'selected':''}"><h3>ハイ&ロー</h3><div class="small">最小1枚から</div><button onclick="selectMiniGame('hl')" ${locked?'disabled':''}>選択</button></div><div class="game-choice ${selected==='bj'?'selected':''}"><h3 data-no-resource-icon>ブラックジャック</h3><div class="small">最小10枚から</div><button onclick="selectMiniGame('bj')" ${locked?'disabled':''}>選択</button></div>${hasTree('11-1')?`<div class="game-choice ${selected==='dice'?'selected':''}"><h3>サイコロポーカー</h3><div class="small">最小500枚から</div><button onclick="selectMiniGame('dice')" ${locked?'disabled':''}>選択</button></div>`:""}${hasTree('14-2')?`<div class="game-choice ${selected==='bingo'?'selected':''}"><h3>ビンゴ</h3><div class="small">最小10,000枚から</div><button onclick="selectMiniGame('bingo')" ${locked?'disabled':''}>選択</button></div>`:""}</div><div class="row" style="margin-top:10px"><button class="primary" onclick="startSelectedMiniGame()" ${locked?'disabled':''}>${selected==='hl'?'ハイ&ローを開始':selected==='bj'?'ブラックジャックを開始':selected==='dice'?'サイコロポーカーを開始':'ビンゴを開始'}</button></div><div class="panel mini-description" style="margin:12px 0 0"><h3 ${selected==='bj'?'data-no-resource-icon':''}>${selected==='hl'?'ハイ&ロー':selected==='bj'?'ブラックジャック':selected==='dice'?'サイコロポーカー':'ビンゴ'}</h3>${selected==='hl'?`次のカードの数字の大小を予想するゲームです。<br>最初の3秒に使われるカードが全て表示されます。<br>その後、1枚の最初のカードが配られゲーム開始です。<br>次のカードが今のカードより大きいと思うときはHighを、<br>逆に小さいと思うときはLowを選んでください。<br>同点だった場合は何も変わらず続行します。<br>予想が当たった場合、切り上げて運を獲得するか、全部を再び賭けて2倍にするか、<br>半分だけ獲得して残った半分を倍にするか選べます。<br>数字の大きさは A&gt;K&gt;Q&gt;J&gt;10&gt;9&gt;...&gt;3&gt;2 です.`:selected==='bj'?`手札の数字が21を超える直前で止めるゲームです。<br>開始すると2枚のカードが配られます。<br>そこからさらにHitして1枚引くかStandして終了するか選べます。<br>Hitをする際は5枚の候補カードの中からランダムに引かれます。<br>Standした時の数値の合計に基づいて運を獲得します。<br>ここで扱う数値はカードの数字にのみ影響し、<br>Aは11か1, KQJは10, 残りはカードの数字と同じです.`:selected==='dice'?`5つのサイコロを振り、役を揃えるゲームです。<br>サイコロを振った後、出た役に不満があれば<br>一部またはすべてのサイコロを振りなおすことができます。<br>振り直しは振ったサイコロの個数にかかわらず3回までです.`:`ビンゴカードの数字を縦横ななめいずれかの列で揃えるゲームです。<br>開始後、3x3のカードが配られた後、当選番号を抽選します。<br>カードの数字のいずれかが当選したら、そのカードに穴が開き、穴の開いた<br>数字が1列揃うたびに配当の倍率が上がります。<br>番号は12回抽選されます。<br>このゲームは目押しができるので100%運ではありません。`}</div><div id="miniGameArea" style="margin-top:14px"></div>${selected==='bingo'?`<div class="panel" style="margin:12px 0 0"><h3>ビンゴ 配当表</h3><table><tr><th>完成ライン</th><th>配当倍率</th></tr>${[[0,0],[1,2],[2,5],[3,10],[4,20],[5,30],[6,50]].map(([lines,mult])=>`<tr><td>${lines===0?'0':lines+'ライン'}</td><td>×${mult}</td></tr>`).join('')}</table></div>`:""}${selected==='dice'?`<div class="panel" style="margin:12px 0 0"><h3>サイコロポーカー 役・配当表</h3><table><tr><th>役</th><th>成立条件</th><th>配当倍率</th></tr>${[["ファイブダイス","5個すべて同じ",50],["フォーダイス","4個が同じ",20],["ストレート","1～5 または 2～6",10],["フルハウス","3個同じ＋2個同じ",8],["スリーダイス","3個が同じ",3],["ツーペア","2組のペア",1],["ワンペア","1組のペア",0.5],["ノーペア","ペアなし",0]].map(([name,condition,mult])=>`<tr><td>${name}</td><td>${condition}</td><td>×${fmt(mult)}</td></tr>`).join("")}</table></div>`:""}${selected==='bj'?`<div class="panel" style="margin:12px 0 0"><h3 data-no-resource-icon>ブラックジャック配当表</h3><table><tr><th>合計</th><th>倍率</th></tr>${[['21',10],['20',3],['19',2],['18',1.5],['17',1.3],['16',1],['15',.8],['14以下',.5],['22以上',0]].map(([v,m])=>`<tr><td>${v}</td><td>×${m}</td></tr>`).join('')}</table></div>`:""}</div><div class="panel"><h3>Lk自動化アップグレード</h3><div class="row"><label>まとめて購入 <select onchange="setBuyCount('minigame',this.value);renderApp()">${['1','5','10','25','50','Max'].map(v=>`<option ${state.ui.buyCount.minigame===v?'selected':''}>${v}</option>`).join('')}</select></label><span class="small">自動購入間隔: 5s</span></div><table class="luck-table"><tr><th>名前</th><th>レベル</th><th>今の効果</th><th>次の効果</th><th>今回コスト</th><th></th></tr>${lkUpgradeDefs.filter(u=>!u.treeReq||hasTree(u.treeReq)).map(u=>{const l=Number(state.lkUpgrades[u.id])||0,costFn=upgradeCostFunction(u),plan=purchaseSelectionPreview(costFn,l,buyCountFor('minigame'),getResourceUnits("lk"),u.max??Infinity,state.ui.buyCount.minigame==="Max"),n=plan.selected;return `<tr><td>${upgradeNameHtml(u.name,"luck",u.id)}</td><td>${l}</td><td class="lk-upgrade-description">${u.effect(l)}</td><td class="lk-upgrade-description">${buyCountFor('minigame')>1?`レベル${n.nextLv}: ${u.effect(n.nextLv)}`:u.next(l)}</td><td>${fmtFixedUnits(n.totalUnits)} ${resourceIconHtml("lk","Lk",16)}</td><td><button onclick="upgradeLk('${u.id}')" ${!plan.canPurchase?'disabled':''}>強化</button></td></tr>`}).join('')}</table></div>${hasTransUpgrade("TU2")?renderDestinyDartsPanel():""}${hasTransUpgrade("TU2")?renderDestinyUpgradePanel():""}`;
 }
 
 // 【目的】ミニゲームの現在状態を描画します。
@@ -4462,14 +4514,14 @@ function pageStatus(){
 // 【目的】トランセンデンス・エッセンス・宿命のコストと効果を定義します。
 // 【処理】既知の効果は購入・計算可能にし、コスト未確定や後続アップデート対象は表示だけ行って購入を無効にします。
 const essenceUpgradeDefs=[
- {id:"pt",name:"Pt獲得量",effect:l=>`Pt ×${fmt(1+.5*l)}`,cost:l=>5*(1+l*l),costUnits:l=>fixedCostPolynomial(l,x=>gameDecimal(gameDecimal("5")).times((gameDecimal(gameDecimal("1")).plus(x*x)))),currency:"Es"},
- {id:"exp",name:"Exp獲得量",effect:l=>`Exp ×${fmt(1+.5*l)}`,cost:l=>5*(1+l*l),costUnits:l=>fixedCostPolynomial(l,x=>gameDecimal(gameDecimal("5")).times((gameDecimal(gameDecimal("1")).plus(x*x)))),currency:"Es"},
- {id:"rank",seriesGrowth:4,name:"Rankボーナス",effect:l=>`Rankボーナス判定がRank +${l}相当`,cost:l=>500*Math.pow(4,l),costUnits:l=>fixedCostPower(500,4,l),currency:"Es"},
- {id:"psp",name:"PsP獲得量",effect:l=>`PsP ×${fmt(1+.5*l)}`,cost:l=>10*(l+Math.pow(l,3)+1),costUnits:l=>fixedCostPolynomial(l,x=>gameDecimal(gameDecimal("10")).times((gameDecimal(x+x*x*x).plus(gameDecimal("1"))))),currency:"Es"},
- {id:"token",name:"Tokenボーナス",effect:l=>`Token +${l}`,cost:l=>gameDecimal(500).times(gamePow(3,gameDecimal(l).plus(gameDecimal(l).div(10).pow(2)))).toNumber(),costUnits:l=>decimalToFixedUnits(gameDecimal(500).times(gamePow(3,gameDecimal(l).plus(gameDecimal(l).div(10).pow(2))))),currency:"Es"},
- {id:"lk",name:"Lk獲得量",effect:l=>`Lk ×${fmt(1+.25*l)}`,cost:l=>10*(l+Math.pow(l,3)+1),costUnits:l=>fixedCostPolynomial(l,x=>gameDecimal(gameDecimal("10")).times((gameDecimal(x+x*x*x).plus(gameDecimal("1"))))),currency:"Es"},
- {id:"ticket",name:"Ticket獲得量",effect:l=>`Ticket ×${fmt(1+.25*l)}`,cost:l=>20*(4+Math.pow(l,4)),costUnits:l=>fixedCostPolynomial(l,x=>gameDecimal(gameDecimal("20")).times((gameDecimal(gameDecimal("4")).plus(x*x*x*x)))),currency:"Es"},
- {id:"ds",name:"DS倍率",effect:l=>`DS ×${fmt(1+.1*l)}`,cost:l=>20*(4+Math.pow(l,4)),costUnits:l=>fixedCostPolynomial(l,x=>gameDecimal(gameDecimal("20")).times((gameDecimal(gameDecimal("4")).plus(x*x*x*x)))),currency:"Es"}
+ {id:"pt",name:"Pt獲得量",effect:l=>`Pt ×${fmt(gameDecimal(1).plus(gameDecimal(.5).times(l)))}`,cost:l=>gameDecimal(5).times(gameDecimal(1).plus(gameDecimal(l).pow(2))),costUnits:l=>fixedCostPolynomial(l,x=>gameDecimal(5).times(gameDecimal(1).plus(gameDecimal(x).pow(2)))),currency:"Es"},
+ {id:"exp",name:"Exp獲得量",effect:l=>`Exp ×${fmt(gameDecimal(1).plus(gameDecimal(.5).times(l)))}`,cost:l=>gameDecimal(5).times(gameDecimal(1).plus(gameDecimal(l).pow(2))),costUnits:l=>fixedCostPolynomial(l,x=>gameDecimal(5).times(gameDecimal(1).plus(gameDecimal(x).pow(2)))),currency:"Es"},
+ {id:"rank",seriesGrowth:4,name:"Rankボーナス",effect:l=>`Rankボーナス判定がRank +${fmt(gameDecimal(l))}相当`,cost:l=>gameDecimal(500).times(gamePow(4,l)),costUnits:l=>fixedCostPower(500,4,l),currency:"Es"},
+ {id:"psp",name:"PsP獲得量",effect:l=>`PsP ×${fmt(gameDecimal(1).plus(gameDecimal(.5).times(l)))}`,cost:l=>gameDecimal(10).times(gameDecimal(l).plus(gameDecimal(l).pow(3)).plus(1)),costUnits:l=>fixedCostPolynomial(l,x=>gameDecimal(10).times(gameDecimal(x).plus(gameDecimal(x).pow(3)).plus(1))),currency:"Es"},
+ {id:"token",name:"Tokenボーナス",effect:l=>`Token +${fmt(gameDecimal(l))}`,cost:l=>gameDecimal(500).times(gamePow(3,gameDecimal(l).plus(gameDecimal(l).div(10).pow(2)))),costUnits:l=>decimalToFixedUnits(gameDecimal(500).times(gamePow(3,gameDecimal(l).plus(gameDecimal(l).div(10).pow(2))))),currency:"Es"},
+ {id:"lk",name:"Lk獲得量",effect:l=>`Lk ×${fmt(gameDecimal(1).plus(gameDecimal(.25).times(l)))}`,cost:l=>gameDecimal(10).times(gameDecimal(l).plus(gameDecimal(l).pow(3)).plus(1)),costUnits:l=>fixedCostPolynomial(l,x=>gameDecimal(10).times(gameDecimal(x).plus(gameDecimal(x).pow(3)).plus(1))),currency:"Es"},
+ {id:"ticket",name:"Ticket獲得量",effect:l=>`Ticket ×${fmt(gameDecimal(1).plus(gameDecimal(.25).times(l)))}`,cost:l=>gameDecimal(20).times(gameDecimal(4).plus(gameDecimal(l).pow(4))),costUnits:l=>fixedCostPolynomial(l,x=>gameDecimal(20).times(gameDecimal(4).plus(gameDecimal(x).pow(4)))),currency:"Es"},
+ {id:"ds",name:"DS倍率",effect:l=>`DS ×${fmt(gameDecimal(1).plus(gameDecimal(.1).times(l)))}`,cost:l=>gameDecimal(20).times(gameDecimal(4).plus(gameDecimal(l).pow(4))),costUnits:l=>fixedCostPolynomial(l,x=>gameDecimal(20).times(gameDecimal(4).plus(gameDecimal(x).pow(4)))),currency:"Es"}
 ];
 const transUpgradeDefs=[
  {id:"TU1",name:"スピン収縮",effect:"スピン演出が1/(1+余っているスピン×0.1)倍",currency:"es",cost:30,costUnits:()=>numberToFixedUnits(30)},
@@ -4496,12 +4548,12 @@ const transUpgradeDefs=[
 const transUpgradeEffectIconKey={TU1:"clock",TU2:"dt",TU3:"es",TU4:"lv",TU5:"ctl",TU6:"dt",TU7:"dt",TU8:"es",TU9:"spins",TU10:"ctl",TU11:"rank",TU13:"ticket",TU15:"es",TU16:"clock",TU17:"dt",TU18:"challenge"};
 function transUpgradeNameHtml(u){const key=transUpgradeEffectIconKey[u.id];return key?`<span class="resource-title">${resourceIconHtml(key,RESOURCE_ICON_LABELS[key]||key,16)} <span>${escapeHtml(u.id+" "+u.name)}</span></span>`:escapeHtml(u.id+" "+u.name)}
 const destinyUpgradeDefs=[
- {id:"rankKeep",name:"ランクキープ",effect:l=>`リセット後のRankを最低${l}に維持`,cost:l=>10*Math.pow(l+1,2),costUnits:l=>fixedCostPolynomial(l,x=>gameDecimal(gameDecimal(gameDecimal("10")).times((gameDecimal(x).plus(gameDecimal("1"))))).times((gameDecimal(x).plus(gameDecimal("1"))))),max:Infinity},
- {id:"autoInterval",name:"自動強化頻度",effect:l=>`自動強化間隔 ÷${fmt(1+.2*l)}`,cost:l=>5*(l+1),costUnits:l=>fixedCostPolynomial(l,x=>gameDecimal(gameDecimal("5")).times((gameDecimal(x).plus(gameDecimal("1"))))),max:Infinity},
- {id:"ascensionPsp",seriesGrowth:1.5,name:"アセンション初期PsP",effect:l=>l?`アセンション時に元のPsPを指数 ${fmt(.4-.4*Math.pow(.95,l))} で維持`:`レベル0では維持なし`,cost:l=>20*Math.pow(1.5,l),costUnits:l=>fixedCostPower(20,1.5,l),max:Infinity},
- {id:"sliceKeep",seriesGrowth:2,name:"アセンション時スライスキープ",effect:l=>`アセンション時、装備中の最初の${l}スライスをレベル1で維持`,cost:l=>25*Math.pow(2,l),costUnits:l=>fixedCostPower(25,2,l),max:8},
- {id:"autoRebirth",seriesGrowth:2,name:"自動リボーン",effect:l=>l?`条件を満たすと${fmt(30/(1+.1*l))}秒ごとにリボーン`:`レベル0では無効`,cost:l=>30*Math.pow(2,l),costUnits:l=>fixedCostPower(30,2,l),max:Infinity},
- {id:"lkAuto",name:"Lk自動強化",effect:l=>l?`コスト${fmt(100*Math.pow(5,l))} Lk以下を自動購入（所持Lkはコストの10倍必要）`:`レベル0では無効`,cost:l=>10*((l+1)**2+(l+1)),costUnits:l=>fixedCostPolynomial(l,x=>gameDecimal(gameDecimal("10")).times((gameDecimal(gameDecimal((gameDecimal(x).plus(gameDecimal("1")))).times((gameDecimal(x).plus(gameDecimal("1"))))).plus((gameDecimal(x).plus(gameDecimal("1"))))))),max:Infinity}
+ {id:"rankKeep",name:"ランクキープ",effect:l=>`リセット後のRankを最低${fmt(gameDecimal(l))}に維持`,cost:l=>gameDecimal(10).times(gameDecimal(l).plus(1).pow(2)),costUnits:l=>fixedCostPolynomial(l,x=>gameDecimal(10).times(gameDecimal(x).plus(1).pow(2))),max:Infinity},
+ {id:"autoInterval",name:"自動強化頻度",effect:l=>`自動強化間隔 ÷${fmt(gameDecimal(1).plus(gameDecimal(.2).times(l)))}`,cost:l=>gameDecimal(5).times(gameDecimal(l).plus(1)),costUnits:l=>fixedCostPolynomial(l,x=>gameDecimal(5).times(gameDecimal(x).plus(1))),max:Infinity},
+ {id:"ascensionPsp",seriesGrowth:1.5,name:"アセンション初期PsP",effect:l=>l?`アセンション時に元のPsPを指数 ${fmt(gameDecimal(.4).minus(gameDecimal(.4).times(gamePow(.95,l))))} で維持`:`レベル0では維持なし`,cost:l=>gameDecimal(20).times(gamePow(1.5,l)),costUnits:l=>fixedCostPower(20,1.5,l),max:Infinity},
+ {id:"sliceKeep",seriesGrowth:2,name:"アセンション時スライスキープ",effect:l=>`アセンション時、装備中の最初の${fmt(gameDecimal(l))}スライスをレベル1で維持`,cost:l=>gameDecimal(25).times(gamePow(2,l)),costUnits:l=>fixedCostPower(25,2,l),max:8},
+ {id:"autoRebirth",seriesGrowth:2,name:"自動リボーン",effect:l=>l?`条件を満たすと${fmt(gameDecimal(30).div(gameDecimal(1).plus(gameDecimal(.1).times(l))))}秒ごとにリボーン`:`レベル0では無効`,cost:l=>gameDecimal(30).times(gamePow(2,l)),costUnits:l=>fixedCostPower(30,2,l),max:Infinity},
+ {id:"lkAuto",name:"Lk自動強化",effect:l=>l?`コスト${fmt(gameDecimal(100).times(gamePow(5,l)))} Lk以下を自動購入（所持Lkはコストの10倍必要）`:`レベル0では無効`,cost:l=>gameDecimal(10).times(gameDecimal(l).plus(1).pow(2).plus(gameDecimal(l).plus(1))),costUnits:l=>fixedCostPolynomial(l,x=>gameDecimal(10).times(gameDecimal(x).plus(1).pow(2).plus(gameDecimal(x).plus(1)))),max:Infinity}
 ];
 function currencyKeyName(key){return key==="ctl"?"Ctl":key==="es"?"Es":key==="dt"?"Dt":"?"}
 function essenceProductionRate(){return resourceDecimal("ctl").max(0).times(essenceProductionMultiplier())}
@@ -4513,13 +4565,10 @@ function upgradeEssence(id,countOverride=null){
   const u=essenceUpgradeDefs.find(x=>x.id===id);if(!u)return;
   const l=essenceUpgradeLevel(id),mode=countOverride==null?(state.ui.buyCount.essence||"1"):"1",count=countOverride==null?buyCountFor("essence"):Math.max(1,Math.floor(Number(countOverride)||1));
   const costFn=upgradeCostFunction(u);
-  const desired=mode==="Max"?null:purchasePreview(costFn,l,count,null);
-  const affordable=purchasePreview(costFn,l,count,getResourceUnits("es"));
-  if(mode!=="Max"&&(desired.bought!==count||affordable.bought<desired.bought))return toast("指定したまとめ買い数のEsが足りません");
-  if(mode==="Max"&&affordable.bought<=0)return toast("Esが足りません");
-  const plan=mode==="Max"?affordable:desired;
-  if(plan.bought<=0)return toast("これ以上強化できません");
-  subtractResourceUnits("es",plan.totalUnits);state.essenceUpgrades[id]=l+plan.bought;
+  const plan=purchaseSelectionPreview(costFn,l,count,getResourceUnits("es"),Infinity,mode==="Max"),preview=plan.selected;
+  if(!plan.canPurchase)return toast(preview.bought?"指定したまとめ買い数のEsが足りません":"Esが足りません");
+  if(preview.bought<=0)return toast("これ以上強化できません");
+  subtractResourceUnits("es",preview.totalUnits);state.essenceUpgrades[id]=l+preview.bought;
   playSfx("upgrade");commit();
 }
 function buyTransUpgrade(id){
@@ -4538,18 +4587,16 @@ function upgradeDestiny(id,countOverride=null){
   if(needsTU6?!hasTransUpgrade("TU6"):!hasTransUpgrade("TU2"))return;
   const l=Math.max(0,Number(state.dtUpgrades[id])||0),mode=countOverride==null?(state.ui.buyCount.destiny||"1"):"1",count=countOverride==null?buyCountFor("destiny"):Math.max(1,Math.floor(Number(countOverride)||1)),max=u.max??Infinity;
   if(l>=max)return;
-  const costFn=upgradeCostFunction(u),desired=mode==="Max"?null:purchasePreview(costFn,l,count,null,max),affordable=purchasePreview(costFn,l,count,getResourceUnits("dt"),max);
-  if(mode!=="Max"&&(desired.bought!==count||affordable.bought<desired.bought))return toast("指定したまとめ買い数のDtが足りないか、最大Lvを超えています");
-  if(mode==="Max"&&affordable.bought<=0)return toast("Dtが足りません");
-  const plan=mode==="Max"?affordable:desired;
-  if(plan.bought<=0)return toast("これ以上強化できません");
-  subtractResourceUnits("dt",plan.totalUnits);state.dtUpgrades[id]=l+plan.bought;playSfx("upgrade");commit();
+  const costFn=upgradeCostFunction(u),plan=purchaseSelectionPreview(costFn,l,count,getResourceUnits("dt"),max,mode==="Max"),preview=plan.selected;
+  if(!plan.canPurchase)return toast(preview.bought?"指定したまとめ買い数のDtが足りないか、最大Lvを超えています":"Dtが足りません");
+  if(preview.bought<=0)return toast("これ以上強化できません");
+  subtractResourceUnits("dt",preview.totalUnits);state.dtUpgrades[id]=l+preview.bought;playSfx("upgrade");commit();
 }
 function autoLkUpgradesByDt(level){const limit=fixedCostPower(100,5,Math.max(0,level)),ten=numberToFixedUnits(10);for(const u of lkUpgradeDefs){const l=Math.max(0,Number(state.lkUpgrades[u.id])||0);if(u.treeReq&&!hasTree(u.treeReq))continue;const cost=upgradeCostUnits(u,l);if(gameDecimal(cost).lte(limit)&&gameDecimal(getResourceUnits("lk")).gte(multiplyFixedUnitValues(cost,ten))){subtractResourceUnits("lk",cost);state.lkUpgrades[u.id]=l+1}}}
 function runDestinyAutomation(){
   if(autoSimChallengePurchasesHeld())return false;
   const level=Math.max(0,Number(state.dtUpgrades?.autoRebirth)||0);if(level<=0||state.challenge)return false;
-  const interval=30000/(1+.1*level),now=gameNow();if(!state.dtAutoRebirthNext)state.dtAutoRebirthNext=now+interval;if(now<state.dtAutoRebirthNext)return false;
+  const interval=gameDecimal(30000).div(gameDecimal(1).plus(gameDecimal(.1).times(level))).toNumber(),now=gameNow();if(!state.dtAutoRebirthNext)state.dtAutoRebirthNext=now+interval;if(now<state.dtAutoRebirthNext)return false;
   state.dtAutoRebirthNext=now+interval;
   if(state.lv>=rebirthRequiredLv()&&!isBlockedByChallenge("rebirth")){
     state.rank=(Number(state.rank)||0)+1;
@@ -4602,12 +4649,9 @@ function pageTranscendence(){
   const essenceRows=essenceUpgradeDefs.map(u=>{
     const l=essenceUpgradeLevel(u.id),max=Infinity;
     const costFn=upgradeCostFunction(u);
-    const desired=essenceCountMode==="Max"?null:purchasePreview(costFn,l,essenceCount,null,max);
-    const affordable=purchasePreview(costFn,l,essenceCount,getResourceUnits("es"),max);
-    const plan=essenceCountMode==="Max"?affordable:desired;
-    const canBuy=essenceCountMode==="Max"?affordable.bought>0:(desired.bought===essenceCount&&affordable.bought>=desired.bought);
-    const nextLv=l+Math.max(1,plan.bought);
-    return `<tr><td>${upgradeNameHtml(u.name,"essence",u.id)}</td><td>レベル${l}</td><td>${u.effect(l)}</td><td>レベル${nextLv}: ${u.effect(nextLv)}</td><td>${fmtFixedUnits(plan.totalUnits)} ${resourceIconHtml("es","Es",16)}</td><td><button onclick="upgradeEssence('${u.id}')" ${!canBuy?'disabled':''}>強化</button></td></tr>`;
+    const plan=purchaseSelectionPreview(costFn,l,essenceCount,getResourceUnits("es"),max,essenceCountMode==="Max"),preview=plan.selected;
+    const nextLv=l+Math.max(1,preview.bought);
+    return `<tr><td>${upgradeNameHtml(u.name,"essence",u.id)}</td><td>レベル${l}</td><td>${u.effect(l)}</td><td>レベル${nextLv}: ${u.effect(nextLv)}</td><td>${fmtFixedUnits(preview.totalUnits)} ${resourceIconHtml("es","Es",16)}</td><td><button onclick="upgradeEssence('${u.id}')" ${!plan.canPurchase?'disabled':''}>強化</button></td></tr>`;
   }).join("");
   const purchasedTus=transUpgradeDefs.filter(u=>hasTransUpgrade(u.id));
   const purchasedTransCards=purchasedTus.map(u=>`<div class="trans-upgrade-card purchased"><div class="row"><b>${transUpgradeNameHtml(u)}</b><span class="spacer"></span><span class="badge">購入済み</span></div><div class="small" style="margin:8px 0">${u.effect}</div></div>`).join("");
@@ -4627,12 +4671,9 @@ function renderDestinyUpgradePanel(){
   const rows=visibleDefs.map(u=>{
     const l=Math.max(0,Number(state.dtUpgrades?.[u.id])||0),max=u.max??Infinity;
     const costFn=upgradeCostFunction(u);
-    const desired=mode==="Max"?null:purchasePreview(costFn,l,count,null,max);
-    const affordable=purchasePreview(costFn,l,count,getResourceUnits("dt"),max);
-    const plan=mode==="Max"?affordable:desired;
-    const canBuy=mode==="Max"?affordable.bought>0:(desired.bought===count&&affordable.bought>=desired.bought);
-    const nextLv=l+Math.max(1,plan.bought),maxed=l>=max;
-    return `<tr><td>${upgradeNameHtml(u.name,"destiny",u.id)}</td><td>${l}${Number.isFinite(max)?` / ${max}`:""}</td><td>${u.effect(l)}</td><td>${maxed?"強化上限":`レベル${nextLv}: ${u.effect(nextLv)}`}</td><td>${maxed?"強化上限":`${fmtFixedUnits(plan.totalUnits)} ${resourceIconHtml("dt","Dt",16)}`}</td><td><button onclick="upgradeDestiny('${u.id}')" ${!canBuy||maxed?'disabled':''}>強化</button></td></tr>`;
+    const plan=purchaseSelectionPreview(costFn,l,count,getResourceUnits("dt"),max,mode==="Max"),preview=plan.selected;
+    const nextLv=l+Math.max(1,preview.bought),maxed=l>=max;
+    return `<tr><td>${upgradeNameHtml(u.name,"destiny",u.id)}</td><td>${l}${Number.isFinite(max)?` / ${max}`:""}</td><td>${u.effect(l)}</td><td>${maxed?"強化上限":`レベル${nextLv}: ${u.effect(nextLv)}`}</td><td>${maxed?"強化上限":`${fmtFixedUnits(preview.totalUnits)} ${resourceIconHtml("dt","Dt",16)}`}</td><td><button onclick="upgradeDestiny('${u.id}')" ${!plan.canPurchase||maxed?'disabled':''}>強化</button></td></tr>`;
   }).join("");
   return `<div class="panel" id="destinyUpgradePanel"><h3>${resourceIconHtml("dt","Dt",18)}宿命自動化アップグレード</h3><div class="row" style="margin-bottom:8px"><label>まとめて購入 <select onchange="setBuyCount('destiny',this.value);renderApp()">${['1','5','10','25','50','Max'].map(v=>`<option value="${v}" ${mode===v?'selected':''}>${v}</option>`).join('')}</select></label><span class="small">コストと次の効果は選択した購入数に合わせて表示されます。</span></div><table><tr><th>名前</th><th>レベル</th><th>現在の効果</th><th>購入後の効果</th><th>今回コスト</th><th></th></tr>${rows}</table></div>`;
 }
@@ -6574,7 +6615,7 @@ function runAutoSimulatorStep(){
   if(!state.challenge&&!state.challengeQueue){
     if(autoSimTryPhaseSwitch())return true;
     if(String(sim.planPhase||"").startsWith("B_")){
-      autoSimRecordBuildBenchmark();
+      autoSimRecordPhaseBenchmark();
       if(autoSimTryImmediateBAscensionChallengeStep())return true;
       if(autoSimTryDimensionBoost())return true;
     }
@@ -6592,7 +6633,7 @@ function runAutoSimulatorStep(){
   if(queuedRespinMultipliers.length&&!state.rotation){const mult=queuedRespinMultipliers.shift();autoSimSetAction("リスピン（スピン消費なし）");spin(true,mult);return true;}
   if(destinyDartGame){autoSimSetAction("ディスティニーダーツ決済");autoSimCompleteDestinyDart(destinyDartGame.basic);return true;}
   if(hasTransUpgrade("TU2")&&!destinyDartGame&&gameDecimal(destinyDartValueUnits()).gte(numberToFixedUnits(1e6))){const valueUnits=destinyDartValueUnits(),bonusUnits=consumeDestinyDartPendingLkBonusUnits(),basicUnits=destinyDartBasicUnits(gameDecimal(valueUnits).plus(bonusUnits));setResource("lk",0);setResource("ticket",0);autoSimSetAction("ディスティニーダーツ自動挑戦");autoSimCompleteDestinyDart(basicUnits);return true;}
-  autoSimRecordBuildBenchmark();
+  autoSimRecordPhaseBenchmark();
   // 初回Tokenの経過時間でチャレンジ予約を解除する処理は廃止し、アセンションチャレンジ入場を優先します。
   // 【目的】初回ルートの途中も含め、どちらか片方のロードアウトで入場条件を満たした時点で挑戦します。
   // 【処理】A_INITIAL/B_FIRST/B_LOOPではルート完成を待たずに判定し、A_LOOPでは既存の周回中チェックとして継続します。Aチャレンジは5分経過後に予約します。
